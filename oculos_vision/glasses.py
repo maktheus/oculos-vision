@@ -9,6 +9,7 @@ from typing import Optional
 from bleak import BleakClient, BleakScanner
 
 from . import protocol as P
+from . import protocol_rdbk as RB
 
 log = logging.getLogger("oculos.ble")
 
@@ -51,8 +52,10 @@ async def probe(address: str) -> dict:
             family = "heycyan"
         elif uuids & P.HEYCYAN_SERVICES:
             family = "heycyan-variant"
+        elif RB.SERVICE_RDBK in uuids:
+            family = "rdbk"   # RD Glass / RDBluetoothSDK — ver docs/investigacao_protocolo_ble.md
         elif uuids & P.JIELI_SERVICES:
-            family = "jieli-generic (provavelmente RDGlass/outro OEM)"
+            family = "jieli-generic (provavelmente outro OEM)"
         else:
             family = "desconhecida"
         return {"address": address, "mtu": c.mtu_size, "family": family, "services": services}
@@ -149,6 +152,139 @@ class HeyCyan:
             return None, {"shutter_ms": (t1 - t0) * 1e3}
         t2 = time.perf_counter()
         return self._thumb, {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": (t2 - t1) * 1e3}
+
+
+class RDBKGlasses:
+    """Client for the "RD Glass" / RDBluetoothSDK protocol (service 0000fa00,
+    magic 0xED) — see docs/investigacao_protocolo_ble.md. Covers battery and
+    the Wi-Fi/FTP hand-off; there is no BLE "take photo" command in this
+    family, capture is triggered by the glasses' own physical button."""
+
+    def __init__(self, address: str):
+        self.address = address
+        self.client: Optional[BleakClient] = None
+        self._w = None
+        self._seq = 0
+        self._buf = bytearray()
+        self._waiters: dict[int, asyncio.Future] = {}
+        self.battery = -1
+
+    async def __aenter__(self):
+        await self.connect()
+        return self
+
+    async def __aexit__(self, *a):
+        await self.disconnect()
+
+    async def connect(self):
+        self.client = BleakClient(self.address, timeout=20.0)
+        await self.client.connect()
+        chars = {ch.uuid.lower(): ch for s in self.client.services for ch in s.characteristics}
+        self._w = chars.get(RB.CHAR_RDBK_WRITE)
+        n = chars.get(RB.CHAR_RDBK_NOTIFY)
+        if not self._w or not n:
+            raise RuntimeError("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
+        await self.client.start_notify(n, self._on_notify)
+        log.info("RD Glass conectado, MTU=%s", self.client.mtu_size)
+
+    async def disconnect(self):
+        if self.client and self.client.is_connected:
+            await self.client.disconnect()
+
+    async def send(self, cmd: RB.Cmd, payload: bytes = b"", wait: float = 3.0) -> Optional[bytes]:
+        """Send a command and wait for the matching response cmd (same id).
+        Returns the response payload, or None on timeout."""
+        fut = asyncio.get_event_loop().create_future()
+        self._waiters[int(cmd)] = fut
+        for frame in RB.build_frames(int(cmd), payload, self._seq):
+            self._seq = (self._seq + 1) % 256
+            await self.client.write_gatt_char(self._w, frame, response=True)
+        try:
+            return await asyncio.wait_for(fut, wait)
+        except asyncio.TimeoutError:
+            log.warning("sem resposta para cmd=%s em %.1fs", cmd, wait)
+            return None
+        finally:
+            self._waiters.pop(int(cmd), None)
+
+    def _on_notify(self, _ch, data: bytearray):
+        # Frames fit in one notification for every response we use so far;
+        # fragmentation (flag 0xC0) isn't handled beyond logging a warning.
+        parsed = RB.parse_frame(bytes(data))
+        if not parsed:
+            log.debug("RX (não reconhecido): %s", bytes(data).hex())
+            return
+        cmd, payload = parsed
+        log.debug("RX cmd=%s payload=%s", cmd, payload.hex())
+        if cmd == RB.Cmd.BKGetBatteryInfo and payload:
+            self.battery = payload[0]
+        fut = self._waiters.get(cmd)
+        if fut and not fut.done():
+            fut.set_result(payload)
+
+    async def get_battery(self) -> int:
+        payload = await self.send(RB.Cmd.BKGetBatteryInfo)
+        if payload:
+            self.battery = payload[0]
+        return self.battery
+
+    async def find(self):
+        # Não achei comando de "bipar" na tabela RDCommandType decompilada;
+        # sem efeito por ora.
+        log.info("find() não é suportado no protocolo RD Glass — ignorado")
+
+    async def get_network_status(self) -> Optional[dict]:
+        payload = await self.send(RB.Cmd.BKGetNetworkStatus, wait=5.0)
+        return RB.network_status(payload) if payload else None
+
+    async def control_wifi(self, mode: RB.WifiMode, enabled: bool) -> Optional[bytes]:
+        return await self.send(RB.Cmd.BKControlWifi, bytes([mode, 1 if enabled else 0]), wait=5.0)
+
+    async def start_ap(self) -> Optional[bytes]:
+        return await self.send(RB.Cmd.BKStartAP, wait=5.0)
+
+    async def control_ftp(self, action: RB.FTPAction) -> Optional[bytes]:
+        return await self.send(RB.Cmd.BKControlFTP, bytes([action]), wait=5.0)
+
+    async def set_media_trigger(self, task: RB.MediaTaskType, enabled: bool) -> Optional[bytes]:
+        return await self.send(RB.Cmd.BKSetMediaTrigger, bytes([task, 1 if enabled else 0]))
+
+    async def get_media_trigger(self) -> Optional[bytes]:
+        return await self.send(RB.Cmd.BKGetMediaTrigger)
+
+    async def capture_thumbnail(self, size: int = 0, timeout: float = 40.0) -> tuple[Optional[bytes], dict]:
+        """Compatível com a interface do HeyCyan (mesmo retorno), mas o
+        caminho é bem diferente: liga Wi-Fi/FTP nos óculos, troca a rede
+        Wi-Fi deste PC para a deles, baixa a foto mais recente por FTP e
+        volta para a rede original. Windows apenas; ver
+        docs/investigacao_protocolo_ble.md. `size` é ignorado (não existe
+        "thumbnail" nesta família — é a foto em resolução cheia)."""
+        t0 = time.perf_counter()
+        info = await self.enable_photo_wifi_ftp()
+        if not info or info.get("status", 2) > 1:
+            return None, {"error": "Não consegui ligar o Wi-Fi/FTP dos óculos"}
+        t1 = time.perf_counter()
+        from . import wifi_transfer
+        try:
+            jpeg = await wifi_transfer.fetch_latest_photo(
+                info["ssid"], info["wifi_password"], info["ip"], info["ftp_port"],
+                info["ftp_user"], info["ftp_password"])
+        except Exception as e:
+            log.warning("falha na transferência Wi-Fi/FTP: %s", e)
+            return None, {"error": str(e), "shutter_ms": (t1 - t0) * 1e3}
+        t2 = time.perf_counter()
+        if not jpeg:
+            return None, {"shutter_ms": (t1 - t0) * 1e3}
+        return jpeg, {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": (t2 - t1) * 1e3}
+
+    async def enable_photo_wifi_ftp(self) -> Optional[dict]:
+        """Turn on the glasses' own Wi-Fi hotspot + FTP server and read back
+        the SSID/password/FTP credentials needed to pull photos over Wi-Fi.
+        Does not download anything by itself."""
+        await self.control_wifi(RB.WifiMode.Hotspot, True)
+        await self.start_ap()
+        await self.control_ftp(RB.FTPAction.Open)
+        return await self.get_network_status()
 
 
 def dump(obj) -> str:

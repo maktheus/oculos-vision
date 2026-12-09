@@ -199,24 +199,37 @@ async def api_connect(req):
     async with st.lock:
         if st.glasses:
             await st.glasses.disconnect(); st.glasses = None
+        family = "heycyan"
         if st.mock:
             g = MockGlasses()
         else:
-            from .glasses import HeyCyan, probe
+            from .glasses import HeyCyan, RDBKGlasses, probe
             g = HeyCyan(addr)
             try:
                 await g.connect()
             except RuntimeError as e:   # connected, but not HeyCyan protocol
                 try:
+                    await g.disconnect()   # a conexão ficou aberta; libera antes de sondar de novo
+                except Exception:
+                    pass
+                try:
                     info = await probe(addr)
                 except Exception:
                     info = None
-                return j({"error": str(e), "probe": info}, 409)
+                if info and info.get("family") == "rdbk":
+                    g = RDBKGlasses(addr)
+                    try:
+                        await g.connect()
+                        family = "rdbk"
+                    except Exception as e2:
+                        return j({"error": f"Não conectou (RD Glass): {e2}", "probe": info}, 500)
+                else:
+                    return j({"error": str(e), "probe": info}, 409)
             except Exception as e:
                 return j({"error": f"Não conectou: {e}. Feche o app do celular (os óculos aceitam 1 conexão)."}, 500)
         st.glasses = g
         battery = await g.get_battery()
-        st.device = {"address": addr, "name": name, "battery": battery, "family": "heycyan"}
+        st.device = {"address": addr, "name": name, "battery": battery, "family": family}
     return j({"ok": True, "device": st.device})
 
 

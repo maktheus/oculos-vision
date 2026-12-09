@@ -6,3 +6,4 @@ out/
 data/
 eval/results/
 probe_*.json
+_apk_download/

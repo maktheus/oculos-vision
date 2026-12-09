@@ -182,7 +182,7 @@ function setConn(dev){
   if(dev) $('#battText').textContent = dev.battery + '%';
   $('#connBox').style.display = dev ? '' : 'none';
   $('#btnCap').disabled = !dev;
-  if(dev) $('#devInfo').innerHTML = `<b>Nome</b><span>${dev.name||'–'}</span><b>Endereço</b><span style="font-family:var(--mono)">${dev.address}</span><b>Protocolo</b><span>HeyCyan (de5bf728)</span>`;
+  if(dev) $('#devInfo').innerHTML = `<b>Nome</b><span>${dev.name||'–'}</span><b>Endereço</b><span style="font-family:var(--mono)">${dev.address}</span><b>Protocolo</b><span>${dev.family==='rdbk' ? 'RD Glass (fa00, via Wi-Fi/FTP)' : 'HeyCyan (de5bf728)'}</span>`;
   if(!dev) stopAuto();
 }
 

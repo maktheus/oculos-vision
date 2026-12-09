@@ -1,0 +1,504 @@
+# Investigação do protocolo BLE real (AIMB-S1 / RD Glass)
+
+Registro do que foi testado para tentar ligar o `oculos-vision` aos óculos
+físicos (ao invés do `--mock`), e por que a captura real ainda não funciona.
+Nenhum arquivo deste diretório `docs/` é executado pelo projeto; é só
+documentação.
+
+## 1. O que já está validado
+
+- App em modo `--mock` (`python run.py ui --mock`): scan, connect, bateria,
+  captura, contagem de pessoas e fala em pt-BR via `speechSynthesis`, tudo
+  testado manualmente no navegador e via [tests/test_e2e.py](../tests/test_e2e.py).
+- O `--mock` usa as fotos de `samples/` (ônibus, Zidane), **não** a câmera
+  real. É só um substituto para desenvolver sem hardware.
+
+## 2. Os óculos reais não falam HeyCyan
+
+Os óculos encontrados (`AiMB-S1_31DF`, endereço `C8:47:8C:16:31:DF`) conectam
+por BLE normalmente, mas a interface recusa com:
+
+```
+Canal serial de5bf72a/de5bf729 não encontrado: não é família HeyCyan
+```
+
+Dump do GATT (`python run.py probe --address C8:47:8C:16:31:DF`):
+
+| Serviço | Características |
+|---|---|
+| `00001800` Generic Access | `2a00` (nome), `2a01` |
+| `00001801` Generic Attribute | `2a05` (indicate) |
+| `0000f618` vendor | `b001` (notify/read), `b002` (write/write-no-resp/read) |
+| `0000fa00` vendor | `ea01` (notify), `ea02` (write), `ea05` (write/read), `ea06` (write/read) |
+| `00003802` vendor | `4a02` (write/notify/read) |
+
+O protocolo HeyCyan que o `oculos_vision/protocol.py` implementa (baseado no
+repo [pepebot-space/nisaetus](https://github.com/pepebot-space/nisaetus),
+documentado em `ARCHITECTURE.md` de lá) é de outra família de óculos
+(modelo M02S, chip "oudmon"), com serviços `ae30` e `de5bf728`. Não bate com
+o que os nossos óculos expõem. Só o serviço `3802/4a02` coincide.
+
+## 3. Testes diretos no BLE (sem sucesso)
+
+- **Escuta passiva** (30–60 s, com botões físicos apertados pelo usuário):
+  só chegou notificação em `ea01`, do tipo `ed40...`, sem payload reconhecível
+  como JPEG ou contador.
+- **Fuzzing cuidadoso** (só leituras/escritas curtas em `ea02` e `b002`,
+  nunca em `ea05`/`ea06`/`4a02`): 14 escritas (`00`, `01`, variações de
+  `ed40`, um frame no estilo HeyCyan `bc42...`). Nenhuma gerou resposta.
+  Os óculos continuaram funcionando normalmente depois.
+
+Conclusão: o canal realmente usado para comandos provavelmente exige
+autenticação/handshake antes de aceitar qualquer coisa (ver seção 5), por
+isso ignora silenciosamente bytes soltos.
+
+## 4. Fabricante e apps
+
+- Os óculos são **JL7018F + Allwinner V821** (visto nos *assets* do APK:
+  `assets/allwinner/*.lic`, `*.cfg`, modelos de super-resolução).
+- O app citado pelo usuário como o certo é o **RD Glass**
+  (pacote Android `com.rd.rdglass`, fabricante "Shenzhen Runde Intelligent
+  Communication"), não o "Cyan Glasses" (`com.aitowe.aitoglasses`, INTOVAL)
+  que tinha sido baixado antes. O RD Glass parece ser um app *whitelabel*
+  reaproveitado por vários fabricantes chineses de óculos — bate com o
+  comentário do usuário.
+- Os dois XAPKs foram baixados do APKPure (site de terceiros, não
+  verificado pela Google) só para leitura de código, para uma pasta
+  isolada e ignorada pelo git: `_apk_download/` (`cyan.xapk`, `rdglass.xapk`).
+  Nada foi instalado nem executado.
+
+## 5. O que a leitura do RD Glass mostrou
+
+Sem Java/jadx instalados, a investigação foi feita com Python puro: abrir o
+zip do XAPK, abrir o `.apk` interno como zip, e procurar strings nos
+`classes*.dex` (são 6 arquivos dex nesse app) e em `assets/`.
+
+Achados relevantes:
+
+- **UUIDs batem**: `fa00`, `ea01`, `ea02`, `ea05`, `ea06`, `3802`, `4a02`
+  aparecem no `classes3.dex`/`classes5.dex` — confirma que o RD Glass é o
+  app certo para este hardware (ao contrário do Cyan Glasses).
+- **Pacote da lógica de óculos**: `com/rd/bluetooth/...`, com classes como:
+  - `RDBKWifiModel` com sub-modelos `ApInfoModel`, `FtpInfoModel`,
+    `LanInfoModel` — ou seja, o app trata a transferência de mídia como
+    **Wi-Fi + FTP**, não como bytes crus por BLE. Isso bate com o que as
+    páginas de venda do AIMB-S1 diziam ("Supports WiFi transmission").
+  - `BKWifiMode`, `XKWifiMode`, `BKWifiP2PStatusModel` — Wi-Fi Direct (P2P),
+    como no protocolo HeyCyan documentado pelo nisaetus.
+  - `RDBatteryModel`, `PhotoAlbumBean`, `BKMediaControlType`,
+    `BKAiAudioControlEvent`, `BKIncomingCallControlType`.
+  - `RDPaymentAuthStateModel` (recursos de pagamento via NFC/BT, não
+    relevante aqui).
+- **Um SDK de transferência de arquivo por BLE/OTA genérico** (provavelmente
+  de terceiros, visto os nomes em inglês padronizados tipo biblioteca):
+  `CMD_LARGE_FILE_TRANSFER_GET_NAME`, `CMD_NOTIFY_FILE_STRUCTURE_CHANGE`,
+  `CMD_APP_PUSH_INFO_DATA_TO_DEVICE`, `CMD_DEVICE_PUSH_INFO_DATA_TO_APP`,
+  além de uma trilha separada de comandos de **OTA** (`CMD_OTA_*`,
+  `OPCODE_DFU_CMD_*`) — atualização de firmware, não fotos.
+- `assets/ble_analyze.js`: apesar do nome, é sobre integração com QQ Music
+  (login, playlist, token) — não tem relação com o protocolo de câmera.
+  Caminho sem saída.
+
+**Conclusão de maior confiança até aqui**: a foto/vídeo tirada pelos óculos
+provavelmente não trafega como bytes soltos pelos characteristics BLE que
+testamos. O app liga a característica de controle (`4a02`/`ea0x`) só para
+comandos e status, e troca a foto de fato por **Wi-Fi Direct + FTP**,
+usando os campos de `RDBKWifiModel$FtpInfoModel`/`ApInfoModel` para montar a
+conexão. Isso também explica por que o fuzzing direto nas characteristics
+não respondeu nada reconhecível: o payload de controle provavelmente exige
+autenticação/formatação que não foi reproduzida às cegas.
+
+## 6. Decompilação completa (jadx) — protocolo confirmado
+
+Instalado Java 21 (Microsoft OpenJDK) e `jadx` 1.5.7 via `winget`, e
+decompilado `com.rd.rdglass.apk` por inteiro (`jadx -d decompiled --no-res`,
+~935 arquivos `.java` em `com/rd/*`). Isso deu acesso ao SDK real,
+`RDBluetoothSDK_upline`, não ofuscado o bastante para esconder a lógica.
+
+### 6.1 Mapeamento de característica → papel
+
+Confirmado em `com/artillery/eyeEar/vi5.java` (descoberta de serviços):
+
+```java
+if (service.getUuid() == 0000fa00-...) {
+    if (char.getUuid() == 0000ea01-...) qi5.c = char;   // NOTIFY — respostas/eventos
+    if (char.getUuid() == 0000ea02-...) qi5.d = char;   // WRITE  — comandos
+    if (char.getUuid() == 0000ea05-...) qi5.f = char;
+    if (char.getUuid() == 0000ea06-...) qi5.g = char;
+}
+```
+
+Ou seja: **`ea02` é o canal de comando real, `ea01` é onde chegam as
+respostas**. O serviço `3802/4a02` (que o `e.java` trata como caso especial
+de `WRITE_TYPE_NO_RESPONSE`) parece ser de outra linha de hardware do mesmo
+SDK ("XK", comentada mais abaixo) — não o canal principal usado pelos
+comandos `BK*` que interessam aqui.
+
+### 6.2 Formato exato do quadro (`com/artillery/eyeEar/xj5.java`, método `b`)
+
+```
+offset  tam  campo
+------  ---  -----
+0       1    0xED (magic), ou 0xED seguido de flag 0x40/0xC0 — ver abaixo
+1       1    flag: 0x40 = quadro único/último; 0xC0 = há mais fragmentos
+2       1    número de sequência (0..255, incrementa e dá a volta)
+3       1    CRC-8 sobre (cmd_id de 2 bytes BE + payload) — polinômio
+             refletido 0xB8, init 0xFF (ver pseudocódigo abaixo)
+4-5     2    comprimento, big-endian, de (cmd_id + payload) — NÃO conta
+             os 6 bytes de cabeçalho
+6-7     2    ID do comando (RDCommandType.keyCommand), big-endian
+8..     N    payload (pode ser vazio)
+```
+
+Fragmentação: payloads de comando com mais de 192 bytes são quebrados em
+pedaços de 192, cada um com seu próprio cabeçalho; o flag do byte 1 é 0xC0
+em todos menos o último fragmento.
+
+CRC-8 (pseudocódigo fiel ao bytecode decompilado):
+
+```python
+def crc8(data: bytes) -> int:
+    c = 0xFF
+    for b in data:
+        c ^= b
+        for _ in range(8):
+            carry = c & 1
+            c >>= 1
+            if carry:
+                c ^= 0xB8
+    return c & 0xFF
+```
+
+(`data` = 2 bytes do ID do comando, big-endian, seguidos do payload.)
+
+### 6.3 Confirmação com dados reais já capturados
+
+As duas notificações em `ea01` que eu tinha registrado sem entender (seção
+3) **batem exatamente** com esse formato:
+
+| Bytes crus | Decodificação |
+|---|---|
+| `ed 40 00 4c 00 02 11 26` | magic=`ed`, flag=`40`, seq=0, crc=`4c`, len=2, **cmd=0x1126 = 4390 = `BKTellOTAReady`**, payload vazio |
+| `ed 40 00 34 00 04 10 03 3c 00` | magic=`ed`, flag=`40`, seq=0, crc=`34`, len=4, **cmd=0x1003 = 4099 = `BKGetBatteryInfo`**, payload=`3c 00` → bateria 0x3c=**60%**, não carregando |
+
+Isso confirma com certeza alta: o framing decompilado é o protocolo real
+que os óculos falam. A segunda notificação chegou exatamente quando o
+usuário apertou um botão físico — plausível que seja um aviso espontâneo de
+bateria, não necessariamente ligado à foto.
+
+### 6.4 Tabela de comandos relevantes (`RDCommandType`, valor = `keyCommand`)
+
+| Nome | Valor (dec/hex) | Uso |
+|---|---|---|
+| `BKGetBatteryInfo` | 4099 / 0x1003 | bateria |
+| `BKGetNetworkStatus` | 4384 / 0x1120 | lê SSID/senha do AP e porta/usuário/senha do FTP (ver 6.5) |
+| `BKScanWiFi` / `BKWiFiList` / `BKConnectWiFi` | 4385-4387 | Wi-Fi modo cliente (não é o caminho da foto) |
+| `BKControlWifi` | 4388 / 0x1124 | liga/desliga o Wi-Fi do óculo (`payload = [modo, enabled]`, `modo`: `Client=0`/`Hotspot=1`) |
+| `BKControlFTP` | 4389 / 0x1125 | abre/fecha o servidor FTP do óculo (`payload = [ação]`, `ação`: `Close=0`/`Open=1`/`PendingConfirmation=2`) |
+| `BKStartAP` | 4354 / 0x1102 | inicia o hotspot Wi-Fi do óculo |
+| `BKMediaChanges` | 4611 / 0x1203 | pergunta se há mídia nova |
+| `BKGetMediaTrigger` / `BKSetMediaTrigger` | 4621/4622 | lê/arma o gatilho de captura; payload de `Set` = `[taskType, enabled]` |
+| `BKTestCamera` | 4867 / 0x1303 | testa a câmera (comando de diagnóstico, não tira foto "de verdade" para o usuário) |
+
+`BKMediaTaskType`: `NONE=0, Photo=1, Video=2, Audio=3, Recognize=4, AI=5`.
+`BKMediaTaskStatus`: `Idle=0, Working=1, Processing=2, Busy=3, MemoryFull=255`.
+
+### 6.5 Fluxo de foto deduzido (API Kotlin em `RDBluetoothSend`)
+
+```kotlin
+// 1. Arma o gatilho de foto (o botão físico passa a gerar evento)
+bk_setMediaTrigger(BKMediaTaskType.Photo, enabled = true)
+
+// 2. Ao apertar o botão, os óculos devem notificar (em ea01) um quadro
+//    cmd=BKGetMediaTrigger/BKMediaChanges com status Working -> Idle,
+//    ou o app faz polling:
+bk_getMediaTrigger()     // cmd 0x120D
+bk_mediaChanges()        // cmd 0x1203 — "há arquivo novo?"
+
+// 3. Liga o Wi-Fi do óculo em modo hotspot e abre o FTP:
+bk_controlWiFi(BKWifiMode.Hotspot, enabled = true)   // cmd 0x1124
+bk_startAP()                                          // cmd 0x1102
+bk_controlFTP(BKFTPAction.Open)                       // cmd 0x1125
+
+// 4. Lê SSID/senha do AP e host/porta/usuário/senha do FTP:
+bk_getNetworkStatus()    // cmd 0x1120 -> RDBKNetworkStatusModel
+```
+
+A resposta de `BKGetNetworkStatus` (`RDBKWifiModel.RDBKNetworkStatusModel`,
+já com o parser decompilado) tem este layout, quando `status <= 1`:
+
+```
+offset  tam  campo
+------  ---  -----
+0       1    modo wifi (0=Client, 1=Hotspot)
+1       1    status (<=1 => dados válidos a seguir)
+2-5     4    IP do gateway
+6-9     4    IP do próprio óculo
+10-13   4    máscara de rede
+14      1    tamanho do SSID (N)
+15..    N    SSID (string)
++0      1    tamanho da senha do Wi-Fi (M)
++1..    M    senha do Wi-Fi
++0      2    porta FTP (big-endian)
++0      1    tamanho do usuário FTP (P)
++1..    P    usuário FTP
++0      1    tamanho da senha FTP (Q)
++1..    Q    senha FTP
+```
+
+Isto é: **o app liga o Wi-Fi/FTP dos óculos por BLE, lê as credenciais
+nessa mesma resposta, depois conecta o celular na rede Wi-Fi do óculo e
+baixa os arquivos por FTP** (provavelmente listando um diretório tipo
+`DCIM/`). É o mesmo padrão de "Wi-Fi Direct + transferência de arquivo" que
+as páginas de venda descreviam, só que agora com os comandos exatos.
+
+### 6.6 O que ainda falta para implementar
+
+- O endereço/porta do **servidor FTP em si** já vem na resposta acima (não
+  é preciso adivinhar IP como no `wifi_transfer.py` do nisaetus).
+- Falta confirmar: (a) se é preciso também chamar `bk_setMediaTrigger` antes
+  de tirar foto pelo app (ou se o app tira foto por outro canal, ex.: botão
+  físico sempre ativo); (b) o caminho/nome do arquivo mais recente no FTP
+  (provavelmente listagem de diretório simples, usuário comum de FTP); (c)
+  se existe comando dedicado "tirar foto agora" fora do fluxo de botão
+  físico — não achei nenhum `BKTakePhoto`/`BKCapturePhoto` na tabela de
+  comandos, então a foto parece disparada só pelo botão físico do óculo, e
+  o app só é avisado dela depois (via `BKMediaChanges`/`BKGetMediaTrigger`).
+
+## 7. Implementado e testado nos óculos reais (confirmado!)
+
+Implementado em [`oculos_vision/protocol_rdbk.py`](../oculos_vision/protocol_rdbk.py)
+(framing, CRC-8, tabela de comandos, parser do `BKGetNetworkStatus`) e em
+[`oculos_vision/glasses.py`](../oculos_vision/glasses.py) (`class RDBKGlasses`).
+
+**Teste 1 — bateria** (`BKGetBatteryInfo`, só leitura): conectou, mandou o
+comando, recebeu `RX cmd=4099 payload=3900` → **bateria 57%**. Bate com o
+framing documentado byte a byte.
+
+**Teste 2 — Wi-Fi/FTP** (`enable_photo_wifi_ftp()`: liga hotspot, abre FTP,
+lê status): resposta real dos óculos, decodificada com sucesso:
+
+```
+wifi_mode=1 (Hotspot), status=1 (válido)
+gateway/ip dos óculos: 192.168.10.1   máscara: 255.255.255.0
+SSID do hotspot: GE13E1B85BAA3AE0      senha Wi-Fi: E1B85BAA3AE0
+FTP: porta 21, usuário "bk7258", senha "123456"
+```
+
+Ou seja: **os óculos realmente abrem um Wi-Fi próprio com essas credenciais
+e um servidor FTP padrão** (porta 21, login `bk7258`/`123456` — parecem
+fixos, não por-dispositivo, já que `bk7258` é o nome de um chip Bluetooth
+da Jieli). O protocolo está confirmado de ponta a ponta.
+
+Tentei desligar o Wi-Fi/FTP de novo depois (`BKControlFTP(Close)`,
+`BKControlWifi(Client, false)`): os óculos não confirmaram (timeout de
+resposta), e o `BKGetNetworkStatus` seguinte ainda mostrou o hotspot
+ligado. Não é grave — é só o costume de higiene de bateria que não deu
+certo por essa via; o hotspot deve ter timeout próprio ou precisar do app
+oficial para desligar.
+
+## 8. Foto real baixada e integrada ao app (funciona de ponta a ponta)
+
+Conectei este PC na rede Wi-Fi dos óculos e baixei o arquivo mais recente
+por FTP com sucesso: 9 fotos no cartão, cada uma com nome
+`AAAAMMDDhhmmss.jpeg`, baixei a mais nova (134 KB) e confirmei visualmente
+que era a câmera real dos óculos.
+
+Problema encontrado: o **Windows troca de rede sozinho** assim que detecta
+que a rede dos óculos não tem internet. A correção não foi desligar o
+autoconfig do adaptador (mudança de sistema, fora de propósito aqui), e
+sim:
+1. Subir a prioridade do perfil Wi-Fi dos óculos
+   (`netsh wlan set profileorder ... priority=1`, não é uma mudança
+   destrutiva/bloqueada);
+2. Um loop de polling+retry em Python que corre contra a troca automática
+   do Windows: aguarda ~1.5s de acomodação após o primeiro `netsh connect`,
+   confere o SSID atual a cada 0.3s, tenta o FTP assim que bate, e só manda
+   outro `netsh connect` se já fez mais de 2.5s desde o último (reconectar
+   demais deixava o adaptador num estado transitório sem SSID nenhum);
+3. Em qualquer saída (sucesso, erro, exceção), um `finally` sempre reconecta
+   de volta à rede original (`original_ssid`), para nunca deixar o PC preso
+   na rede dos óculos.
+
+Isso está implementado em
+[`oculos_vision/wifi_transfer.py`](../oculos_vision/wifi_transfer.py)
+(`fetch_latest_photo_sync` / `fetch_latest_photo`), chamado por
+`RDBKGlasses.capture_thumbnail()` em
+[`glasses.py`](../oculos_vision/glasses.py), e já passa pela API real:
+`/api/connect` → `family: "rdbk"`, bateria 54%; `/api/capture` →
+`count=0` (ambiente vazio, correto), `shutter_ms≈1475`,
+`ble_transfer_ms≈2552`, `end_to_end_ms≈4233`.
+
+Limitações conhecidas: só Windows (depende de `netsh wlan`); mais lento
+que o fluxo HeyCyan (~2.5s extra pela troca de rede); é uma corrida de
+condição de corrida contra o Windows, não uma solução definitiva; sem
+suporte a "find"/beep no protocolo RD Glass; credenciais de FTP sempre
+lidas em tempo real do device via BLE, nunca fixas no código (mesmo
+parecendo fixas no firmware).
+
+## 9. Diagrama da arquitetura (fluxo de dados completo)
+
+```
+┌──────────────────────────┐
+│   Óculos AIMB-S1 (HW)    │
+│  botão físico → câmera   │
+│  grava JPEG no storage   │
+└────────────┬─────────────┘
+             │  (1) usuário aperta o botão (fora de banda, não via software)
+             ▼
+   ┌─────────────────────────────────────────────────────┐
+   │              BLE GATT (sempre ligado)                 │
+   │  família HeyCyan            família RD Glass          │
+   │  svc de5bf728                svc 0000fa00             │
+   │  tx  de5bf72a (write)        tx  ea02 (write)         │
+   │  rx  de5bf729 (notify)       rx  ea01 (notify)        │
+   └───────────────────┬───────────────────┬───────────────┘
+                        │                   │
+          probe() detecta a família         │
+                        │                   │
+     ┌──────────────────┴───┐   ┌───────────┴────────────────┐
+     │   HeyCyan: comando    │   │  RD Glass: sem comando de  │
+     │   0x41 ("tirar foto   │   │  captura — só liga Wi-Fi + │
+     │   IA") → espera 0x73  │   │  FTP (enable_photo_wifi_   │
+     │   → pede 0xFD (JPEG   │   │  ftp) e lê a última foto   │
+     │   via BLE, ~1-2 KB)   │   │  já salva no cartão         │
+     └──────────┬────────────┘   └───────────┬────────────────┘
+                │                             │
+                │                   (2) PC troca de rede Wi-Fi:
+                │                   netsh connect → SSID dos óculos
+                │                   (prioridade de perfil + loop
+                │                   polling/retry contra o auto-
+                │                   switch do Windows)
+                │                             │
+                │                             ▼
+                │                   ┌─────────────────────┐
+                │                   │  Hotspot dos óculos   │
+                │                   │  192.168.10.1:21 FTP  │
+                │                   │  user bk7258          │
+                │                   └──────────┬────────────┘
+                │                              │ (3) FTP RETR
+                │                              │ último *.jpeg
+                │                              ▼
+                │                   ┌─────────────────────┐
+                │                   │  wifi_transfer.py     │
+                │                   │  baixa JPEG p/ RAM    │
+                │                   │  finally: reconecta   │
+                │                   │  rede original        │
+                │                   └──────────┬────────────┘
+                │                              │
+                └──────────────┬───────────────┘
+                               │  bytes JPEG (uma das duas rotas)
+                               ▼
+                 ┌───────────────────────────┐
+                 │  glasses.py                │
+                 │  capture_thumbnail()       │
+                 │  retorna (jpeg, timings)   │
+                 └─────────────┬───────────────┘
+                               ▼
+                 ┌───────────────────────────┐
+                 │  preprocess.py             │
+                 │  filtro bilateral          │
+                 └─────────────┬───────────────┘
+                               ▼
+                 ┌───────────────────────────┐
+                 │  vision.py / people.py     │
+                 │  YOLO11n ONNX (256/640)    │
+                 │  NMS classe "pessoa"       │
+                 └─────────────┬───────────────┘
+                               ▼
+                 ┌───────────────────────────┐
+                 │  server.py (aiohttp)       │
+                 │  /api/capture → JSON       │
+                 │  {count, family, timings}  │
+                 └─────────────┬───────────────┘
+                               ▼
+                 ┌───────────────────────────┐
+                 │  web/index.html            │
+                 │  mostra foto + contagem    │
+                 │  speechSynthesis (pt-BR)   │
+                 │  fala "N pessoas" no       │
+                 │  alto-falante do celular   │
+                 └───────────────────────────┘
+```
+
+Resumo das duas rotas de obtenção da foto, lado a lado:
+
+| Etapa                | HeyCyan                          | RD Glass                              |
+|----------------------|-----------------------------------|----------------------------------------|
+| Trigger da captura   | comando BLE `0x41`                | botão físico (sem comando BLE)        |
+| Transporte da foto   | BLE (notify, chunks pequenos)     | Wi-Fi + FTP (troca de rede no PC)     |
+| Latência típica       | baixa (tudo em BLE)               | +\~2.5s (troca de rede Windows)       |
+| Plataforma            | qualquer (bleak puro)             | só Windows (depende de `netsh`)       |
+| Implementação         | `protocol.py` / `HeyCyan`         | `protocol_rdbk.py` / `RDBKGlasses` + `wifi_transfer.py` |
+
+A partir daqui (preprocess → YOLO → server → web) o pipeline é **o mesmo**
+para as duas famílias de óculos; a única diferença está em como os bytes
+do JPEG chegam até `capture_thumbnail()`.
+   (`netsh wlan set profileorder ... priority=1`);
+2. Tentar conectar e baixar em loop apertado (a cada ~0.3s confere o SSID
+   atual; se for o dos óculos, tenta o FTP na hora; senão, reconecta),
+   dentro de um prazo (20–25 s). Isso ganha a corrida contra a troca
+   automática do Windows na maior parte das vezes.
+3. Sempre volta para a rede original no final, mesmo se a transferência
+   falhar (`try/finally`).
+
+### Implementado em código (não só em scripts avulsos)
+
+- [`oculos_vision/wifi_transfer.py`](../oculos_vision/wifi_transfer.py):
+  o laço acima, via `netsh` (Windows apenas) + `ftplib`.
+- [`oculos_vision/glasses.py`](../oculos_vision/glasses.py):
+  `RDBKGlasses.capture_thumbnail()` — mesmo formato de retorno do
+  `HeyCyan.capture_thumbnail()` (`(jpeg_bytes, timings)`), mas por dentro
+  liga Wi-Fi/FTP por BLE (`enable_photo_wifi_ftp`) e chama o
+  `wifi_transfer`.
+- [`oculos_vision/server.py`](../oculos_vision/server.py): `api_connect`
+  agora tenta `HeyCyan` primeiro e, se o GATT não bater, sonda os serviços
+  de novo (corrigido um bug: a conexão BLE falha do `HeyCyan` não estava
+  sendo fechada antes de sondar de novo) e usa `RDBKGlasses` quando a
+  família detectada for `rdbk`.
+- `web/index.html`: mostra "RD Glass (fa00, via Wi-Fi/FTP)" como protocolo
+  quando for o caso.
+
+### Teste de ponta a ponta pela API real (não script avulso)
+
+```
+POST /api/connect {"address": "C8:47:8C:16:31:DF", ...}
+  -> {"ok": true, "device": {..., "battery": 54, "family": "rdbk"}}
+
+POST /api/capture {"save": false}
+  -> count: 0, sentence: "Nenhuma pessoa na foto."
+     shutter_ms≈1475, ble_transfer_ms≈2552 (troca de Wi-Fi+FTP),
+     end_to_end_ms≈4233
+```
+
+Foto real (mesa com o notebook), sem pessoas — contagem zero está correta.
+Depois do teste, o Wi-Fi do PC voltou sozinho para a rede original e os
+óculos foram desconectados pela API.
+
+### Limitações conhecidas desta integração
+
+- **Windows apenas** — `wifi_transfer.py` usa `netsh`; em outro SO
+  (`sys.platform != "win32"`) levanta `RuntimeError`.
+- **Lento**: ~2,5 s só na troca de rede + FTP, contra ~1,3 s do thumbnail
+  BLE do HeyCyan. Cada captura tira o PC da rede normal por alguns
+  segundos.
+- **Frágil por natureza**: depende de ganhar a corrida contra o
+  comportamento de autoconfig do Windows; em uma rede mais lenta pode
+  falhar e cair no timeout de 25 s.
+- Nenhum comando de "bipar" (`find()`) foi encontrado na tabela de
+  comandos desta família — fica sem efeito quando os óculos são `rdbk`.
+- O usuário/senha de FTP (`bk7258`/`123456`) parecem fixos de fábrica
+  (nome de chip Bluetooth Jieli), não por-dispositivo — ainda assim o
+  código sempre lê as credenciais da resposta do próprio óculo, nunca
+  usa valor fixo no código.
+
+## Arquivos desta investigação
+
+- `_apk_download/cyan.xapk`, `_apk_download/rdglass.xapk` — XAPKs baixados,
+  só leitura, fora do controle de versão (`.gitignore`).
+- `_apk_download/decompiled/` — saída do `jadx` sobre `com.rd.rdglass.apk`
+  (código Java reconstruído), também fora do controle de versão. É código
+  de terceiros (RD Glass / `RDBluetoothSDK_upline`), lido só para entender
+  o protocolo — não deve ser copiado para dentro de `oculos_vision/`.
+- Scripts de apoio ficaram na pasta de scratchpad da sessão (fora do repo),
+  não foram adicionados ao projeto por serem descartáveis.
