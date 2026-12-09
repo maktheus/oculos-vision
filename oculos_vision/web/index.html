@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Óculos Vision · Contador de pessoas</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232c; --line:#2a323d; --text:#e6edf3; --muted:#8b96a3;
+    --accent:#3ddc84; --accent-ink:#0b2615; --warn:#f5a524; --err:#ff6b6b; --blue:#58a6ff;
+    --r:14px; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:#0b0e12;position:sticky;top:0;z-index:5}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  header h1 span{color:var(--muted);font-weight:400}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#555}
+  .pill.on .dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .pill.on{color:var(--text)}
+  .spacer{flex:1}
+  .mock{color:var(--warn);border-color:#5a4416}
+  main{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px 22px;max-width:1500px;margin:0 auto}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 12px;font-weight:600}
+  .col{display:flex;flex-direction:column;gap:18px}
+  button{font:inherit;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 13px;border-radius:10px;cursor:pointer}
+  button:hover:not(:disabled){border-color:#3b4654;background:#222a34}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  button.primary:hover:not(:disabled){background:#56e898}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .devs{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:260px;overflow:auto}
+  .dev{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  .dev .n{font-weight:600}
+  .dev .a{font:12px var(--mono);color:var(--muted)}
+  .dev .tag{font-size:11px;color:var(--accent);border:1px solid #23573a;border-radius:6px;padding:1px 6px;margin-left:6px}
+  .dev button{margin-left:auto;padding:6px 10px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+  .kv b{color:var(--muted);font-weight:500}
+  label.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  label.sw:last-child{border-bottom:0}
+  label.sw small{display:block;color:var(--muted);font-size:12px}
+  input[type=range]{width:120px;accent-color:var(--accent)}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+  input[type=number]{width:62px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px}
+  .capture{display:flex;gap:12px;align-items:stretch}
+  .bigbtn{flex:0 0 auto;font-size:18px;padding:16px 26px;border-radius:14px}
+  .drop{flex:1;border:1.5px dashed #3a4450;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:10px;cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--accent);color:var(--text);background:#13251b}
+  .result{display:grid;grid-template-columns:260px 1fr;gap:18px}
+  @media (max-width:1180px){.result{grid-template-columns:1fr}}
+  .count{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,#14261c,#0f1712);border:1px solid #23573a;border-radius:var(--r);padding:20px 12px;min-height:250px}
+  .count .num{font-size:110px;line-height:1;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .count .lbl{font-size:18px;margin-top:2px}
+  .count .sent{color:#bfe9cf;margin-top:12px;font-size:14px}
+  .count .cmp{margin-top:12px;font-size:12px;color:var(--muted)}
+  .count .cmp b{color:var(--text)}
+  .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:700px){.imgs{grid-template-columns:1fr}}
+  figure{margin:0;background:#0b0e12;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#07090c;image-rendering:auto}
+  figure img.pix{image-rendering:pixelated}
+  figcaption{font-size:12px;color:var(--muted);padding:7px 10px;border-top:1px solid var(--line)}
+  .timings{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .t{font:12px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+  .t b{color:var(--text);font-weight:600}
+  .t.total{border-color:#23573a}
+  .t.total b{color:var(--accent)}
+  .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .h{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#07090c}
+  .h img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+  .h span{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.75);color:var(--accent);font-weight:700;border-radius:7px;padding:1px 8px;font-size:14px}
+  .h small{position:absolute;bottom:5px;right:7px;color:#cfd6dd;font-size:11px;text-shadow:0 1px 2px #000}
+  .msg{padding:9px 12px;border-radius:10px;font-size:14px;display:none;margin-top:12px}
+  .msg.err{display:block;background:#2b1416;border:1px solid #5c2428;color:#ffc9c9}
+  .msg.info{display:block;background:#10202f;border:1px solid #1f3d5a;color:#cfe5ff}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  pre{font:12px var(--mono);background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
+  kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Óculos Vision <span>· contador de pessoas</span></h1>
+  <div id="connPill" class="pill"><span class="dot"></span><span id="connText">Desconectado</span></div>
+  <div id="battPill" class="pill" style="display:none">🔋 <span id="battText">–</span></div>
+  <div id="mockPill" class="pill mock" style="display:none">modo simulado</div>
+  <div class="spacer"></div>
+  <div class="pill">Atalho: <kbd>Espaço</kbd> captura</div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>Óculos (Bluetooth)</h2>
+      <div class="row">
+        <button id="btnScan" class="primary">Procurar óculos</button>
+        <label class="row" style="gap:6px;color:var(--muted);font-size:13px"><input type="checkbox" id="scanAll"> todos os BLE</label>
+      </div>
+      <div id="devs" class="devs"></div>
+      <div id="connBox" style="display:none;margin-top:14px">
+        <div class="kv" id="devInfo"></div>
+        <div class="row" style="margin-top:12px">
+          <button id="btnBeep">Bipar</button>
+          <button id="btnBatt">Bateria</button>
+          <button id="btnDisc">Desconectar</button>
+        </div>
+      </div>
+      <div id="devMsg" class="msg"></div>
+      <pre id="probe" style="display:none"></pre>
+    </section>
+
+    <section class="card">
+      <h2>Processamento</h2>
+      <label class="sw"><span>Pré-processamento<small>filtro bilateral anti-JPEG + modelo 256 (−29% erro)</small></span><input type="checkbox" id="optPre" checked></label>
+      <label class="sw"><span>TTA (espelhar e somar)<small>recupera pessoas perdidas, ~2× inferência</small></span><input type="checkbox" id="optTta"></label>
+      <label class="sw"><span>Confiança mínima <b id="confVal">0.25</b><small>menor = conta mais, erra mais</small></span><input type="range" id="optConf" min="0.10" max="0.60" step="0.05" value="0.25"></label>
+      <label class="sw"><span>Comparar sem pré-processamento<small>mostra a contagem baseline ao lado</small></span><input type="checkbox" id="optCmp" checked></label>
+      <label class="sw"><span>Falar o resultado<small>voz pt-BR no PC (sai nos óculos se pareados como fone)</small></span><input type="checkbox" id="optSpeak"></label>
+      <label class="sw"><span>Upload como thumbnail BLE<small>reduz a imagem enviada para 128 px / JPEG 30</small></span><input type="checkbox" id="optSim"></label>
+    </section>
+
+    <section class="card">
+      <h2>Modo automático</h2>
+      <div class="row">
+        <span style="color:var(--muted)">Capturar a cada</span>
+        <input type="number" id="autoSec" value="3" min="1" step="1"> <span style="color:var(--muted)">s</span>
+        <button id="btnAuto">Iniciar</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <div class="capture">
+        <button id="btnCap" class="primary bigbtn" disabled>📷 Capturar</button>
+        <div id="drop" class="drop">Solte uma foto aqui ou clique para escolher<br><small>(testa sem os óculos)</small></div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <div id="capMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Resultado</h2>
+      <div id="result"><div class="empty">Conecte os óculos e capture, ou solte uma foto acima.</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Histórico</h2>
+      <div id="hist" class="hist"><div class="empty" style="grid-column:1/-1;padding:16px">Nada ainda.</div></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let state = {connected:false, busy:false, auto:null};
+
+async function api(path, body, isForm){
+  const opt = {method: body===undefined && !isForm ? 'GET' : 'POST'};
+  if(isForm){ opt.body = body; }
+  else if(body!==undefined){ opt.headers={'Content-Type':'application/json'}; opt.body=JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  const d = await r.json().catch(()=>({error:'resposta inválida'}));
+  if(!r.ok) throw Object.assign(new Error(d.error||r.statusText), {data:d});
+  return d;
+}
+function msg(el, text, kind='err'){ const m=$(el); if(!text){m.className='msg';m.textContent='';return;} m.className='msg '+kind; m.textContent=text; }
+function opts(){ return {pre:$('#optPre').checked, tta:$('#optTta').checked, conf:parseFloat($('#optConf').value),
+  compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked}; }
+
+function setConn(dev){
+  state.connected = !!dev;
+  $('#connPill').classList.toggle('on', !!dev);
+  $('#connText').textContent = dev ? (dev.name||dev.address) : 'Desconectado';
+  $('#battPill').style.display = dev && dev.battery>=0 ? '' : 'none';
+  if(dev) $('#battText').textContent = dev.battery + '%';
+  $('#connBox').style.display = dev ? '' : 'none';
+  $('#btnCap').disabled = !dev;
+  if(dev) $('#devInfo').innerHTML = `<b>Nome</b><span>${dev.name||'–'}</span><b>Endereço</b><span style="font-family:var(--mono)">${dev.address}</span><b>Protocolo</b><span>HeyCyan (de5bf728)</span>`;
+  if(!dev) stopAuto();
+}
+
+$('#optConf').oninput = e => $('#confVal').textContent = parseFloat(e.target.value).toFixed(2);
+
+$('#btnScan').onclick = async () => {
+  const b=$('#btnScan'); b.disabled=true; b.innerHTML='<span class="spin"></span> Procurando…'; msg('#devMsg'); $('#probe').style.display='none';
+  try{
+    const d = await api('/api/scan', {all:$('#scanAll').checked, timeout:6});
+    const box=$('#devs'); box.innerHTML='';
+    if(!d.devices.length) box.innerHTML='<div class="empty" style="padding:12px">Nada encontrado. Óculos ligado e desconectado do celular?</div>';
+    d.devices.forEach(dev=>{
+      const el=document.createElement('div'); el.className='dev';
+      const tag = dev.known_services && dev.known_services.length ? '<span class="tag">HeyCyan/JieLi</span>' : (dev.name_hint?'<span class="tag" style="color:var(--warn);border-color:#5a4416">parece óculos</span>':'');
+      el.innerHTML = `<div><div class="n">${dev.name||'(sem nome)'}${tag}</div><div class="a">${dev.address} · ${dev.rssi} dBm</div></div><button>Conectar</button>`;
+      el.querySelector('button').onclick = () => connect(dev, el.querySelector('button'));
+      box.appendChild(el);
+    });
+  }catch(e){ msg('#devMsg', e.message); }
+  b.disabled=false; b.textContent='Procurar óculos';
+};
+
+async function connect(dev, btn){
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>'; msg('#devMsg');
+  try{ const d = await api('/api/connect', {address:dev.address, name:dev.name}); setConn(d.device); msg('#devMsg','Conectado. Aperte Espaço para capturar.','info'); }
+  catch(e){
+    msg('#devMsg', e.message);
+    if(e.data && e.data.probe){ $('#probe').style.display=''; $('#probe').textContent = 'Família: '+e.data.probe.family+'\n\n'+e.data.probe.services.map(s=>s.uuid+'\n'+s.chars.map(c=>'   '+c.uuid+' ['+c.props.join(',')+']').join('\n')).join('\n'); }
+  }
+  btn.disabled=false; btn.textContent='Conectar';
+}
+$('#btnDisc').onclick = async () => { await api('/api/disconnect', {}); setConn(null); msg('#devMsg'); };
+$('#btnBeep').onclick = async () => { try{ await api('/api/beep', {}); }catch(e){ msg('#devMsg', e.message); } };
+$('#btnBatt').onclick = async () => { try{ const d=await api('/api/battery', {}); $('#battText').textContent=d.battery+'%'; }catch(e){ msg('#devMsg', e.message); } };
+
+async function capture(){
+  if(state.busy || !state.connected) return;
+  state.busy=true; const b=$('#btnCap'); b.disabled=true; b.innerHTML='<span class="spin"></span> Capturando…'; msg('#capMsg');
+  try{ render(await api('/api/capture', opts())); }
+  catch(e){ msg('#capMsg', e.message); }
+  state.busy=false; b.disabled=!state.connected; b.textContent='📷 Capturar';
+}
+$('#btnCap').onclick = capture;
+document.addEventListener('keydown', e => { if(e.code==='Space' && e.target.tagName!=='INPUT'){ e.preventDefault(); capture(); } });
+
+async function upload(file){
+  if(!file) return;
+  msg('#capMsg','Analisando '+file.name+'…','info');
+  const fd = new FormData(); fd.append('image', file); fd.append('opts', JSON.stringify(opts()));
+  try{ render(await api('/api/analyze', fd, true)); msg('#capMsg'); }
+  catch(e){ msg('#capMsg', e.message); }
+}
+const drop=$('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => upload(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev, e=>{e.preventDefault(); drop.classList.remove('over');}));
+drop.addEventListener('drop', e => upload(e.dataTransfer.files[0]));
+
+function stopAuto(){ if(state.auto){ clearInterval(state.auto); state.auto=null; } $('#btnAuto').textContent='Iniciar'; }
+$('#btnAuto').onclick = () => {
+  if(state.auto) return stopAuto();
+  if(!state.connected) return msg('#capMsg','Conecte os óculos antes do modo automático.');
+  const s=Math.max(1, parseFloat($('#autoSec').value)||3);
+  capture(); state.auto=setInterval(capture, s*1000); $('#btnAuto').textContent='Parar';
+};
+
+function fmt(ms){ return ms>=1000 ? (ms/1000).toFixed(2)+' s' : Math.round(ms)+' ms'; }
+function render(r){
+  const t=r.timings, tiny = r.size[0] <= 200;
+  const steps = r.pre_on ? (r.pre_steps.length ? r.pre_steps.join(' → ') : 'nada a fazer') : 'desligado';
+  const cmp = r.count_baseline!==undefined ? `<div class="cmp">sem pré-processamento: <b>${r.count_baseline}</b></div>` : '';
+  const tim = [
+    t.shutter_ms!==undefined && ['foto', t.shutter_ms], t.ble_transfer_ms!==undefined && ['BLE', t.ble_transfer_ms],
+    ['pré', t.preprocess_ms], ['inferência', t.inference_ms], ['análise', t.analysis_total_ms]
+  ].filter(Boolean).map(([k,v])=>`<span class="t">${k} <b>${fmt(v)}</b></span>`).join('')
+    + `<span class="t total">total <b>${fmt(t.end_to_end_ms||t.analysis_total_ms)}</b></span>`;
+  $('#result').innerHTML = `
+    <div class="result">
+      <div class="count">
+        <div class="num">${r.count}</div>
+        <div class="lbl">${r.count===1?'pessoa':'pessoas'}</div>
+        <div class="sent">${r.sentence}${r.others_sentence?'<br><span style="color:var(--muted)">'+r.others_sentence+'</span>':''}</div>
+        ${cmp}
+      </div>
+      <div>
+        <div class="imgs">
+          <figure><img class="${tiny?'pix':''}" src="${r.images.original}"><figcaption>Original · ${r.size[0]}×${r.size[1]} · ${(r.bytes/1024).toFixed(1)} KB · ${r.source}</figcaption></figure>
+          <figure><img src="${r.images.processed}"><figcaption>Pré-processada · ${steps}</figcaption></figure>
+          <figure><img src="${r.images.annotated}"><figcaption>Detecções · ${r.people.length} pessoa(s)</figcaption></figure>
+        </div>
+        <div class="timings">${tim}</div>
+      </div>
+    </div>`;
+  if($('#optSpeak').checked && 'speechSynthesis' in window){
+    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(r.sentence); u.lang='pt-BR'; u.rate=1.15; speechSynthesis.speak(u);
+  }
+  loadHist();
+}
+
+async function loadHist(){
+  const s = await api('/api/state');
+  const h=$('#hist');
+  if(!s.history.length){ return; }
+  h.innerHTML = s.history.map(x=>`<div class="h" title="${x.sentence}"><img src="${x.thumb}"><span>${x.count}</span><small>${x.source}</small></div>`).join('');
+}
+
+(async()=>{
+  const s = await api('/api/state');
+  $('#mockPill').style.display = s.mock ? '' : 'none';
+  $('#optConf').value = s.defaults.conf; $('#confVal').textContent = s.defaults.conf.toFixed(2);
+  $('#optTta').checked = s.defaults.tta;
+  if(s.connected) setConn(s.device);
+  loadHist();
+})();
+</script>
+</body>
+</html>
