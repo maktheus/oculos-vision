@@ -281,14 +281,18 @@ lê status): resposta real dos óculos, decodificada com sucesso:
 ```
 wifi_mode=1 (Hotspot), status=1 (válido)
 gateway/ip dos óculos: 192.168.10.1   máscara: 255.255.255.0
-SSID do hotspot: GE13E1B85BAA3AE0      senha Wi-Fi: E1B85BAA3AE0
-FTP: porta 21, usuário "bk7258", senha "123456"
+SSID do hotspot: GE<restante derivado do MAC>   senha Wi-Fi: <igual ao sufixo do SSID>
+FTP: porta 21, usuário/senha padrão do chip Jieli bk7258 (não reproduzidos aqui)
 ```
 
+(Valores reais mascarados neste documento — são lidos sempre em tempo real
+via BLE em `get_network_status()`, nunca fixados no código; ver
+[`protocol_rdbk.py`](../oculos_vision/protocol_rdbk.py).)
+
 Ou seja: **os óculos realmente abrem um Wi-Fi próprio com essas credenciais
-e um servidor FTP padrão** (porta 21, login `bk7258`/`123456` — parecem
-fixos, não por-dispositivo, já que `bk7258` é o nome de um chip Bluetooth
-da Jieli). O protocolo está confirmado de ponta a ponta.
+e um servidor FTP padrão** (porta 21, login `bk7258`, senha omitida aqui
+— parecem fixos, não por-dispositivo, já que `bk7258` é o nome de um chip
+Bluetooth da Jieli). O protocolo está confirmado de ponta a ponta.
 
 Tentei desligar o Wi-Fi/FTP de novo depois (`BKControlFTP(Close)`,
 `BKControlWifi(Client, false)`): os óculos não confirmaram (timeout de
@@ -374,7 +378,7 @@ parecendo fixas no firmware).
                 │                   ┌─────────────────────┐
                 │                   │  Hotspot dos óculos   │
                 │                   │  192.168.10.1:21 FTP  │
-                │                   │  user bk7258          │
+                │                   │  user bk7258 (fixo)   │
                 │                   └──────────┬────────────┘
                 │                              │ (3) FTP RETR
                 │                              │ último *.jpeg
@@ -487,8 +491,9 @@ Depois do teste, o Wi-Fi do PC voltou sozinho para a rede original e os
   falhar e cair no timeout de 25 s.
 - Nenhum comando de "bipar" (`find()`) foi encontrado na tabela de
   comandos desta família — fica sem efeito quando os óculos são `rdbk`.
-- O usuário/senha de FTP (`bk7258`/`123456`) parecem fixos de fábrica
-  (nome de chip Bluetooth Jieli), não por-dispositivo — ainda assim o
+- O usuário/senha de FTP parecem fixos de fábrica (usuário é o nome de
+  chip Bluetooth Jieli `bk7258`; senha omitida aqui), não por-dispositivo
+  — ainda assim o
   código sempre lê as credenciais da resposta do próprio óculo, nunca
   usa valor fixo no código.
 

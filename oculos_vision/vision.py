@@ -13,8 +13,13 @@ MODELS = Path(__file__).resolve().parent.parent / "models"
 
 
 class Detector:
-    def __init__(self, imgsz: int = 320, conf: float = 0.25, iou: float = 0.45, threads: int = 0):
-        path = MODELS / f"yolo11n_{imgsz}.onnx"
+    def __init__(self, imgsz: int = 320, conf: float = 0.25, iou: float = 0.45, threads: int = 0,
+                 model_name: str = "yolo11n"):
+        path = MODELS / f"{model_name}_{imgsz}.onnx"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Modelo '{path.name}' não encontrado em models/. "
+                f"Veja docs/setup_guide.md para treinar/baixar um modelo para '{model_name}'.")
         so = ort.SessionOptions()
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         so.intra_op_num_threads = threads or max(1, (os.cpu_count() or 2))

@@ -116,6 +116,15 @@
     </section>
 
     <section class="card">
+      <h2>Modo de detecção <small style="color:var(--muted)">(feature flag)</small></h2>
+      <div class="row" style="gap:6px">
+        <button id="modePeople" class="primary" data-mode="people">Pessoas</button>
+        <button id="modeChip" data-mode="chip">Chip em placa</button>
+      </div>
+      <div id="modeMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
       <h2>Processamento</h2>
       <label class="sw"><span>Pré-processamento<small>filtro bilateral anti-JPEG + modelo 256 (−29% erro)</small></span><input type="checkbox" id="optPre" checked></label>
       <label class="sw"><span>TTA (espelhar e somar)<small>recupera pessoas perdidas, ~2× inferência</small></span><input type="checkbox" id="optTta"></label>
@@ -188,12 +197,28 @@ function setConn(dev){
 
 $('#optConf').oninput = e => $('#confVal').textContent = parseFloat(e.target.value).toFixed(2);
 
+function setModeButtons(mode){
+  $('#modePeople').classList.toggle('primary', mode==='people');
+  $('#modeChip').classList.toggle('primary', mode==='chip');
+  state.mode = mode;
+}
+[$('#modePeople'), $('#modeChip')].forEach(btn => btn.onclick = async () => {
+  const mode = btn.dataset.mode;
+  msg('#modeMsg');
+  try{
+    const r = await api('/api/mode', {mode});
+    setModeButtons(r.mode);
+  }catch(e){
+    msg('#modeMsg', e.message || 'Falha ao trocar o modo.');
+  }
+});
+
 $('#btnScan').onclick = async () => {
   const b=$('#btnScan'); b.disabled=true; b.innerHTML='<span class="spin"></span> Procurando…'; msg('#devMsg'); $('#probe').style.display='none';
   try{
     const d = await api('/api/scan', {all:$('#scanAll').checked, timeout:6});
     const box=$('#devs'); box.innerHTML='';
-    if(!d.devices.length) box.innerHTML='<div class="empty" style="padding:12px">Nada encontrado. Óculos ligado e desconectado do celular?</div>';
+    if(!d.devices.length) box.innerHTML=`<div class="empty" style="padding:12px">${d.hint || 'Nada encontrado. Óculos ligado e desconectado do celular?'}</div>`;
     d.devices.forEach(dev=>{
       const el=document.createElement('div'); el.className='dev';
       const tag = dev.known_services && dev.known_services.length ? '<span class="tag">HeyCyan/JieLi</span>' : (dev.name_hint?'<span class="tag" style="color:var(--warn);border-color:#5a4416">parece óculos</span>':'');
@@ -264,7 +289,7 @@ function render(r){
     <div class="result">
       <div class="count">
         <div class="num">${r.count}</div>
-        <div class="lbl">${r.count===1?'pessoa':'pessoas'}</div>
+        <div class="lbl">${r.mode==='chip' ? (r.count===1?'componente':'componentes') : (r.count===1?'pessoa':'pessoas')}</div>
         <div class="sent">${r.sentence}${r.others_sentence?'<br><span style="color:var(--muted)">'+r.others_sentence+'</span>':''}</div>
         ${cmp}
       </div>
@@ -272,7 +297,7 @@ function render(r){
         <div class="imgs">
           <figure><img class="${tiny?'pix':''}" src="${r.images.original}"><figcaption>Original · ${r.size[0]}×${r.size[1]} · ${(r.bytes/1024).toFixed(1)} KB · ${r.source}</figcaption></figure>
           <figure><img src="${r.images.processed}"><figcaption>Pré-processada · ${steps}</figcaption></figure>
-          <figure><img src="${r.images.annotated}"><figcaption>Detecções · ${r.people.length} pessoa(s)</figcaption></figure>
+          <figure><img src="${r.images.annotated}"><figcaption>Detecções · ${r.people.length} ${r.mode==='chip'?'componente(s)':'pessoa(s)'}</figcaption></figure>
         </div>
         <div class="timings">${tim}</div>
       </div>
@@ -296,6 +321,7 @@ async function loadHist(){
   $('#optConf').value = s.defaults.conf; $('#confVal').textContent = s.defaults.conf.toFixed(2);
   $('#optTta').checked = s.defaults.tta;
   if(s.connected) setConn(s.device);
+  setModeButtons(s.mode || 'people');
   loadHist();
 })();
 </script>

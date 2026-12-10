@@ -14,6 +14,32 @@ from . import protocol_rdbk as RB
 log = logging.getLogger("oculos.ble")
 
 
+class WrongProtocol(RuntimeError):
+    """BLE conectou, mas o serviço/característica esperado não existe —
+    sinal de que o dispositivo fala outra família de protocolo."""
+
+
+async def _connect_with_retry(client: BleakClient, attempts: int = 3, backoff: float = 1.0):
+    """Pareamento BLE é instável por natureza (adapter ocupado, dispositivo
+    só aceita 1 conexão por vez, rádio ainda "acordando"). Tenta de novo com
+    backoff crescente em vez de falhar na primeira tentativa — isso era o
+    ponto mais 'rústico' do fluxo original."""
+    last_err = None
+    for i in range(1, attempts + 1):
+        try:
+            await client.connect()
+            return
+        except Exception as e:
+            last_err = e
+            log.warning("connect() falhou (tentativa %d/%d): %s", i, attempts, e)
+            if i < attempts:
+                await asyncio.sleep(backoff * i)
+    raise RuntimeError(
+        f"Não conectou após {attempts} tentativas: {last_err}. "
+        f"Verifique se o app do celular está fechado (óculos aceitam só 1 conexão BLE) "
+        f"e se os óculos estão ligados e no alcance.") from last_err
+
+
 # ── Scan ──────────────────────────────────────────────────────────────────
 async def scan(timeout: float = 8.0, show_all: bool = False) -> list[dict]:
     seen: dict[str, dict] = {}
@@ -82,12 +108,12 @@ class HeyCyan:
 
     async def connect(self):
         self.client = BleakClient(self.address, timeout=20.0)
-        await self.client.connect()
+        await _connect_with_retry(self.client)
         chars = {ch.uuid.lower(): ch for s in self.client.services for ch in s.characteristics}
         self._w = chars.get(P.CHAR_SERIAL_WRITE)
         n = chars.get(P.CHAR_SERIAL_NOTIFY)
         if not self._w or not n:
-            raise RuntimeError("Canal serial de5bf72a/de5bf729 não encontrado: não é família HeyCyan")
+            raise WrongProtocol("Canal serial de5bf72a/de5bf729 não encontrado: não é família HeyCyan")
         await self.client.start_notify(n, self._on_notify)
         log.info("conectado, MTU=%s", self.client.mtu_size)
 
@@ -178,12 +204,12 @@ class RDBKGlasses:
 
     async def connect(self):
         self.client = BleakClient(self.address, timeout=20.0)
-        await self.client.connect()
+        await _connect_with_retry(self.client)
         chars = {ch.uuid.lower(): ch for s in self.client.services for ch in s.characteristics}
         self._w = chars.get(RB.CHAR_RDBK_WRITE)
         n = chars.get(RB.CHAR_RDBK_NOTIFY)
         if not self._w or not n:
-            raise RuntimeError("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
+            raise WrongProtocol("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
         await self.client.start_notify(n, self._on_notify)
         log.info("RD Glass conectado, MTU=%s", self.client.mtu_size)
 

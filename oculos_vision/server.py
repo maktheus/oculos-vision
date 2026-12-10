@@ -17,10 +17,13 @@ import cv2
 import numpy as np
 from aiohttp import web
 
+from .chips import ChipCounter, chip_sentence
 from .describe import summarize
 from .people import PeopleCounter
 from .preprocess import PreCfg
 from .vision import Detector, decode
+
+MODES = ("people", "chip")
 
 log = logging.getLogger("oculos.ui")
 WEB = Path(__file__).resolve().parent / "web"
@@ -115,16 +118,21 @@ class MockGlasses:
 class State:
     def __init__(self, mock: bool):
         self.mock = mock
+        self.mode = "people"
         self.glasses = None
         self.device = {}
         self.lock = asyncio.Lock()
         self.history = []
         self._dets = {}
 
-    def detector(self, imgsz):
-        if imgsz not in self._dets:
-            self._dets[imgsz] = Detector(imgsz=imgsz, conf=0.05)
-        return self._dets[imgsz]
+    def detector(self, imgsz, model_name="yolo11n"):
+        key = (model_name, imgsz)
+        if key not in self._dets:
+            self._dets[key] = Detector(imgsz=imgsz, conf=0.05, model_name=model_name)
+        return self._dets[key]
+
+    def chip_detector_for(self, imgsz):
+        return self.detector(imgsz, model_name="pcb")
 
     def analyze(self, data: bytes, opts: dict, source: str, ble_t: dict | None = None):
         t0 = time.perf_counter()
@@ -133,20 +141,30 @@ class State:
         pre = DEFAULT_PRE if use_pre else PreCfg()
         tta = opts.get("tta", DEFAULT_TTA)
         conf = float(opts.get("conf", DEFAULT_CONF))
-        pc = PeopleCounter(self.detector, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
-        r = pc.count(img)
         h, w = img.shape[:2]
+        mode = opts.get("mode", self.mode)
+
+        if mode == "chip":
+            cc = ChipCounter(self.chip_detector_for, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
+            r = cc.count(img)
+            sentence = chip_sentence(r["people"])
+            others = []
+        else:
+            pc = PeopleCounter(self.detector, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
+            r = pc.count(img)
+            sentence = people_sentence(r["people"], w)
+            others = [o for o in r["others"] if o["conf"] >= 0.35]
+
         res = {
-            "id": int(time.time() * 1000), "source": source,
-            "count": r["count"], "sentence": people_sentence(r["people"], w),
+            "id": int(time.time() * 1000), "source": source, "mode": mode,
+            "count": r["count"], "sentence": sentence,
             "people": [{"box": [round(c, 1) for c in p["box"]], "conf": round(p["conf"], 3)} for p in r["people"]],
             "size": [w, h], "bytes": len(data), "pre_steps": r["pre_steps"], "pre_on": use_pre,
             "timings": {**(ble_t or {}), **r["timings"]},
         }
-        if opts.get("compare", True):
+        if mode != "chip" and opts.get("compare", True):
             raw = PeopleCounter(self.detector, PreCfg(), imgsz=320, tta=False, conf=conf).count(img)
             res["count_baseline"] = raw["count"]
-        others = [o for o in r["others"] if o["conf"] >= 0.35]
         summ = summarize(others, w, h, top=4)
         res["others_sentence"] = "" if not others else summ["frase"].replace("Vejo", "Também vejo", 1)
         res["images"] = {
@@ -155,7 +173,7 @@ class State:
             "annotated": b64jpg(draw_people(img, r["people"], others)),
         }
         res["timings"]["analysis_total_ms"] = (time.perf_counter() - t0) * 1e3
-        self.history.insert(0, {k: res[k] for k in ("id", "source", "count", "sentence")}
+        self.history.insert(0, {k: res[k] for k in ("id", "source", "count", "sentence", "mode")}
                             | {"thumb": res["images"]["annotated"]})
         del self.history[12:]
         return res
@@ -173,8 +191,27 @@ async def index(_):
 async def api_state(req):
     st: State = req.app["st"]
     return j({"mock": st.mock, "connected": st.glasses is not None, "device": st.device,
+              "mode": st.mode, "modes": list(MODES),
               "history": st.history, "defaults": {"pre": DEFAULT_PRE.asdict(), "conf": DEFAULT_CONF,
                                                   "tta": DEFAULT_TTA, "imgsz": DEFAULT_IMGSZ}})
+
+
+async def api_mode(req):
+    """Feature flag: troca o modo de detecção (pessoas <-> chip-em-placa)."""
+    st: State = req.app["st"]
+    body = await req.json()
+    mode = body.get("mode")
+    if mode not in MODES:
+        return j({"error": f"Modo inválido: {mode!r}. Use um de {MODES}."}, 400)
+    if mode == "chip":
+        from .vision import MODELS
+        missing = [s for s in (256, 320, 640) if not (MODELS / f"pcb_{s}.onnx").exists()]
+        if len(missing) == 3:
+            return j({"error": "Modo 'chip' ainda não tem modelo treinado em models/pcb_*.onnx. "
+                                "Veja docs/setup_guide.md (seção de detecção de chip em placa).",
+                      "mode": st.mode}, 409)
+    st.mode = mode
+    return j({"ok": True, "mode": st.mode})
 
 
 async def api_scan(req):
@@ -185,10 +222,22 @@ async def api_scan(req):
                                "known_services": ["de5bf728-d711-4e47-af26-65e3012a5dc7"], "name_hint": True}]})
     from .glasses import scan
     body = await req.json() if req.can_read_body else {}
+    timeout = float(body.get("timeout", 6))
     try:
-        devs = await scan(float(body.get("timeout", 6)), bool(body.get("all", False)))
+        devs = await scan(timeout, bool(body.get("all", False)))
     except Exception as e:
         return j({"error": f"Falha no scan BLE: {e}. Bluetooth do PC ligado?"}, 500)
+    if not devs:
+        # edge case: "não achou nada" — tenta de novo uma vez com janela maior
+        # antes de desistir, em vez de simplesmente devolver uma lista vazia.
+        try:
+            devs = await scan(timeout * 1.5, True)
+        except Exception:
+            devs = []
+        if not devs:
+            return j({"devices": [], "hint": "Nenhum dispositivo encontrado em 2 tentativas. "
+                                              "Confira: Bluetooth do PC ligado, óculos carregados/ligados, "
+                                              "app do celular fechado (óculos aceitam só 1 conexão BLE)."})
     return j({"devices": devs})
 
 
@@ -203,11 +252,11 @@ async def api_connect(req):
         if st.mock:
             g = MockGlasses()
         else:
-            from .glasses import HeyCyan, RDBKGlasses, probe
+            from .glasses import HeyCyan, RDBKGlasses, WrongProtocol, probe
             g = HeyCyan(addr)
             try:
                 await g.connect()
-            except RuntimeError as e:   # connected, but not HeyCyan protocol
+            except WrongProtocol as e:   # connected, but not HeyCyan protocol
                 try:
                     await g.disconnect()   # a conexão ficou aberta; libera antes de sondar de novo
                 except Exception:
@@ -272,7 +321,17 @@ async def api_capture(req):
         except Exception as e:
             return j({"error": f"Falha na captura BLE: {e}"}, 500)
         if not jpeg:
-            return j({"error": "Thumbnail não chegou (timeout). Tente de novo."}, 504)
+            # edge case: "não recebeu a msg" — o óculos não respondeu a tempo
+            # (notificação BLE perdida/atrasada). Tenta mais uma vez antes de
+            # devolver erro, em vez de obrigar o usuário a clicar de novo.
+            log.warning("thumbnail não chegou na 1ª tentativa, tentando de novo")
+            try:
+                jpeg, ble_t = await st.glasses.capture_thumbnail(int(opts.get("thumb_size", 2)))
+            except Exception as e:
+                return j({"error": f"Falha na captura BLE (2ª tentativa): {e}"}, 500)
+        if not jpeg:
+            return j({"error": "Thumbnail não chegou mesmo após 2 tentativas (timeout). "
+                                "Verifique se os óculos ainda estão ligados/no alcance.", "retries": 2}, 504)
         res = await asyncio.to_thread(st.analyze, jpeg, opts, "óculos", ble_t)
         res["timings"]["end_to_end_ms"] = (time.perf_counter() - t0) * 1e3
         if opts.get("save", True):
@@ -313,6 +372,7 @@ def make_app(mock=False):
     app["st"].detector(DEFAULT_IMGSZ); app["st"].detector(320); app["st"].detector(640)   # warm-up
     app.add_routes([
         web.get("/", index), web.get("/api/state", api_state),
+        web.post("/api/mode", api_mode),
         web.post("/api/scan", api_scan), web.post("/api/connect", api_connect),
         web.post("/api/disconnect", api_disconnect), web.post("/api/beep", api_beep),
         web.post("/api/battery", api_battery), web.post("/api/capture", api_capture),
