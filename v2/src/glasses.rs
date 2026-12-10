@@ -190,6 +190,74 @@ impl RdbkGlasses {
             },
         )
     }
+
+    pub async fn get_network_status(&self) -> Result<Option<rdbk::NetworkStatus>> {
+        let payload = self.send(Cmd::BKGetNetworkStatus, &[], Duration::from_secs(5)).await?;
+        Ok(payload.and_then(|p| rdbk::network_status(&p)))
+    }
+
+    pub async fn control_wifi(&self, mode: rdbk::WifiMode, enabled: bool) -> Result<()> {
+        self.send(Cmd::BKControlWifi, &[mode as u8, enabled as u8], Duration::from_secs(5)).await?;
+        Ok(())
+    }
+
+    pub async fn start_ap(&self) -> Result<()> {
+        self.send(Cmd::BKStartAP, &[], Duration::from_secs(5)).await?;
+        Ok(())
+    }
+
+    pub async fn control_ftp(&self, action: rdbk::FtpAction) -> Result<()> {
+        self.send(Cmd::BKControlFTP, &[action as u8], Duration::from_secs(5)).await?;
+        Ok(())
+    }
+
+    /// Liga o hotspot Wi-Fi + servidor FTP dos óculos e lê de volta as
+    /// credenciais necessárias pra baixar fotos por Wi-Fi. Não baixa nada
+    /// por si só — ver `wifi::fetch_latest_photo`.
+    pub async fn enable_photo_wifi_ftp(&self) -> Result<Option<rdbk::NetworkStatus>> {
+        self.control_wifi(rdbk::WifiMode::Hotspot, true).await?;
+        self.start_ap().await?;
+        self.control_ftp(rdbk::FtpAction::Open).await?;
+        self.get_network_status().await
+    }
+
+    /// Compatível com a interface antiga (`capture_thumbnail` do HeyCyan):
+    /// tenta primeiro `capture_live()` (foto ao vivo via BKTestCamera,
+    /// ~1-2s, sem trocar a rede Wi-Fi do PC); se não responder, cai pro
+    /// caminho Wi-Fi/FTP (foto já salva no cartão, dispara só no botão
+    /// físico, ~4-5s) como rede de segurança.
+    pub async fn capture_thumbnail(&self) -> (Option<Vec<u8>>, Timings) {
+        let (jpeg, t) = self.capture_live(Duration::from_secs(12)).await;
+        if jpeg.is_some() {
+            return (jpeg, t);
+        }
+        warn!("capture_live() falhou ({:?}), caindo para Wi-Fi/FTP", t.error);
+        let t0 = Instant::now();
+        let info = match self.enable_photo_wifi_ftp().await {
+            Ok(Some(info)) if info.status <= 1 => info,
+            Ok(_) => {
+                return (
+                    None,
+                    Timings { shutter_ms: t0.elapsed().as_secs_f64() * 1e3, error: Some("Não consegui ligar o Wi-Fi/FTP dos óculos".into()) },
+                )
+            }
+            Err(e) => return (None, Timings { shutter_ms: t0.elapsed().as_secs_f64() * 1e3, error: Some(e.to_string()) }),
+        };
+        match crate::wifi::fetch_latest_photo(
+            info.ssid,
+            info.wifi_password,
+            info.ip,
+            info.ftp_port,
+            info.ftp_user,
+            info.ftp_password,
+        )
+        .await
+        {
+            Ok(Some(jpeg)) => (Some(jpeg), Timings { shutter_ms: t0.elapsed().as_secs_f64() * 1e3, error: None }),
+            Ok(None) => (None, Timings { shutter_ms: t0.elapsed().as_secs_f64() * 1e3, error: Some("Wi-Fi/FTP: nenhuma foto encontrada".into()) }),
+            Err(e) => (None, Timings { shutter_ms: t0.elapsed().as_secs_f64() * 1e3, error: Some(e.to_string()) }),
+        }
+    }
 }
 
 fn rdbk_char_uuid(s: &str) -> uuid::Uuid {

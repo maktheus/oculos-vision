@@ -39,6 +39,87 @@ impl Cmd {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+#[repr(u8)]
+pub enum WifiMode {
+    Client = 0,
+    Hotspot = 1,
+}
+
+#[derive(Debug, Clone, Copy)]
+#[repr(u8)]
+pub enum FtpAction {
+    Close = 0,
+    Open = 1,
+    #[allow(dead_code)]
+    PendingConfirmation = 2,
+}
+
+/// Credenciais de Wi-Fi/FTP decodificadas de BKGetNetworkStatus (ver
+/// `_network_status_full` em protocol_rdbk.py).
+#[derive(Debug, Clone)]
+pub struct NetworkStatus {
+    pub status: u8,
+    pub ip: String,
+    pub ssid: String,
+    pub wifi_password: String,
+    pub ftp_port: u16,
+    pub ftp_user: String,
+    pub ftp_password: String,
+}
+
+pub fn network_status(payload: &[u8]) -> Option<NetworkStatus> {
+    if payload.len() < 2 {
+        return None;
+    }
+    let status = payload[1];
+    if status > 1 {
+        return Some(NetworkStatus {
+            status,
+            ip: String::new(),
+            ssid: String::new(),
+            wifi_password: String::new(),
+            ftp_port: 0,
+            ftp_user: String::new(),
+            ftp_password: String::new(),
+        });
+    }
+    let read_str = |p: &[u8], i: &mut usize| -> Option<String> {
+        let len = *p.get(*i)? as usize;
+        *i += 1;
+        let s = String::from_utf8_lossy(p.get(*i..*i + len)?).into_owned();
+        *i += len;
+        Some(s)
+    };
+    if payload.len() < 14 {
+        return Some(NetworkStatus { status: 254, ..empty_status() });
+    }
+    let ip = format!("{}.{}.{}.{}", payload[6], payload[7], payload[8], payload[9]);
+    let mut i = 14usize;
+    let ssid = read_str(payload, &mut i)?;
+    let wifi_password = read_str(payload, &mut i)?;
+    if payload.len() < i + 2 {
+        return Some(NetworkStatus { status: 254, ..empty_status() });
+    }
+    let ftp_port = u16::from_be_bytes([payload[i], payload[i + 1]]);
+    i += 2;
+    let ftp_user = read_str(payload, &mut i)?;
+    let ftp_password = read_str(payload, &mut i)?;
+    Some(NetworkStatus { status, ip, ssid, wifi_password, ftp_port, ftp_user, ftp_password })
+}
+
+fn empty_status() -> NetworkStatus {
+    NetworkStatus {
+        status: 254,
+        ip: String::new(),
+        ssid: String::new(),
+        wifi_password: String::new(),
+        ftp_port: 0,
+        ftp_user: String::new(),
+        ftp_password: String::new(),
+    }
+}
+
 /// CRC-8 usado pelo RDBluetoothSDK (polinômio refletido 0xB8, init 0xFF).
 pub fn crc8(data: &[u8]) -> u8 {
     let mut c: u8 = 0xFF;

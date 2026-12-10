@@ -1,6 +1,11 @@
+mod describe;
 mod glasses;
+mod people;
+mod preprocess;
 mod rdbk;
 mod server;
+mod vision;
+mod wifi;
 
 use std::sync::Arc;
 
