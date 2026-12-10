@@ -116,16 +116,9 @@
     </section>
 
     <section class="card">
-      <h2>Modo de detecção <small style="color:var(--muted)">(feature flag)</small></h2>
-      <div class="row" style="gap:6px">
-        <button id="modePeople" class="primary" data-mode="people">Pessoas</button>
-        <button id="modeChip" data-mode="chip">Chip em placa</button>
-      </div>
-      <div id="modeMsg" class="msg"></div>
-    </section>
-
-    <section class="card">
       <h2>Processamento</h2>
+      <label class="sw"><span>Modo<small>pessoas, ou chips e componentes de uma placa (use foto em resolução cheia)</small></span>
+        <select id="optMode"><option value="people">Pessoas</option><option value="board">Placa (chips/componentes)</option></select></label>
       <label class="sw"><span>Pré-processamento<small>filtro bilateral anti-JPEG + modelo 256 (−29% erro)</small></span><input type="checkbox" id="optPre" checked></label>
       <label class="sw"><span>TTA (espelhar e somar)<small>recupera pessoas perdidas, ~2× inferência</small></span><input type="checkbox" id="optTta"></label>
       <label class="sw"><span>Confiança mínima <b id="confVal">0.25</b><small>menor = conta mais, erra mais</small></span><input type="range" id="optConf" min="0.10" max="0.60" step="0.05" value="0.25"></label>
@@ -181,7 +174,7 @@ async function api(path, body, isForm){
 }
 function msg(el, text, kind='err'){ const m=$(el); if(!text){m.className='msg';m.textContent='';return;} m.className='msg '+kind; m.textContent=text; }
 function opts(){ return {pre:$('#optPre').checked, tta:$('#optTta').checked, conf:parseFloat($('#optConf').value),
-  compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked}; }
+  mode:$('#optMode').value, compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked}; }
 
 function setConn(dev){
   state.connected = !!dev;
@@ -197,21 +190,8 @@ function setConn(dev){
 
 $('#optConf').oninput = e => $('#confVal').textContent = parseFloat(e.target.value).toFixed(2);
 
-function setModeButtons(mode){
-  $('#modePeople').classList.toggle('primary', mode==='people');
-  $('#modeChip').classList.toggle('primary', mode==='chip');
-  state.mode = mode;
-}
-[$('#modePeople'), $('#modeChip')].forEach(btn => btn.onclick = async () => {
-  const mode = btn.dataset.mode;
-  msg('#modeMsg');
-  try{
-    const r = await api('/api/mode', {mode});
-    setModeButtons(r.mode);
-  }catch(e){
-    msg('#modeMsg', e.message || 'Falha ao trocar o modo.');
-  }
-});
+function setModeButtons(mode){ state.mode = mode; $('#optMode').value = mode; }
+$('#optMode').onchange = e => api('/api/mode', {mode: e.target.value}).catch(()=>{});
 
 $('#btnScan').onclick = async () => {
   const b=$('#btnScan'); b.disabled=true; b.innerHTML='<span class="spin"></span> Procurando…'; msg('#devMsg'); $('#probe').style.display='none';
@@ -276,7 +256,25 @@ $('#btnAuto').onclick = () => {
 };
 
 function fmt(ms){ return ms>=1000 ? (ms/1000).toFixed(2)+' s' : Math.round(ms)+' ms'; }
+function renderBoard(r){
+  const t=r.timings;
+  const rows = Object.entries(r.counts).map(([k,n])=>`<div><b>${n}</b> ${k}</div>`).join('') || '<div class="empty">Nada detectado.</div>';
+  $('#result').innerHTML = `
+    <div class="result">
+      <div class="count">
+        <div class="num">${r.count}</div><div class="lbl">componente(s)</div>
+        <div class="sent">${r.sentence}</div>${rows}
+        <div class="cmp">backend: <b>${r.backend}</b></div>
+      </div>
+      <div><div class="imgs">
+        <figure><img src="${r.images.original}"><figcaption>Original · ${r.size[0]}×${r.size[1]} · ${r.source}</figcaption></figure>
+        <figure><img src="${r.images.annotated}"><figcaption>Verde = chip · laranja = outros</figcaption></figure>
+      </div><div class="timings"><span class="t total">total <b>${fmt(t.end_to_end_ms||t.analysis_total_ms)}</b></span></div></div>
+    </div>`;
+  loadHist();
+}
 function render(r){
+  if(r.mode==='board') return renderBoard(r);
   const t=r.timings, tiny = r.size[0] <= 200;
   const steps = r.pre_on ? (r.pre_steps.length ? r.pre_steps.join(' → ') : 'nada a fazer') : 'desligado';
   const cmp = r.count_baseline!==undefined ? `<div class="cmp">sem pré-processamento: <b>${r.count_baseline}</b></div>` : '';

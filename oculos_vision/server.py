@@ -1,4 +1,4 @@
-"""
+﻿"""
 Local web UI:  python run.py ui  [--mock] [--port 8765]
 
 One process holds the BLE connection (bleak) and the detector; the browser page
@@ -17,13 +17,13 @@ import cv2
 import numpy as np
 from aiohttp import web
 
-from .chips import ChipCounter, chip_sentence
+from .board import BoardAnalyzer, board_sentence, draw_board
 from .describe import summarize
 from .people import PeopleCounter
 from .preprocess import PreCfg
 from .vision import Detector, decode
 
-MODES = ("people", "chip")
+MODES = ("people", "board")
 
 log = logging.getLogger("oculos.ui")
 WEB = Path(__file__).resolve().parent / "web"
@@ -124,6 +124,7 @@ class State:
         self.lock = asyncio.Lock()
         self.history = []
         self._dets = {}
+        self._board = None
 
     def detector(self, imgsz, model_name="yolo11n"):
         key = (model_name, imgsz)
@@ -131,12 +132,34 @@ class State:
             self._dets[key] = Detector(imgsz=imgsz, conf=0.05, model_name=model_name)
         return self._dets[key]
 
-    def chip_detector_for(self, imgsz):
-        return self.detector(imgsz, model_name="pcb")
+    def board(self):
+        if self._board is None:
+            self._board = BoardAnalyzer()
+        return self._board
+
+    def analyze_board(self, img, data: bytes, opts: dict, source: str, ble_t: dict | None, t0: float):
+        h, w = img.shape[:2]
+        r = self.board().analyze(img, float(opts.get("conf", 0.5 if self.board().backend == "heurístico" else DEFAULT_CONF)))
+        res = {
+            "id": int(time.time() * 1000), "mode": "board", "source": source, "count": len(r["items"]),
+            "sentence": board_sentence(r, w, h), "backend": r["backend"], "counts": r["counts"],
+            "items": [{"label": i["label"], "kind": i["kind"], "conf": round(i["conf"], 3),
+                       "box": [round(c, 1) for c in i["box"]]} for i in r["items"]],
+            "size": [w, h], "bytes": len(data), "pre_on": False, "pre_steps": [],
+            "timings": {**(ble_t or {}), "preprocess_ms": 0, "inference_ms": r["ms"]},
+            "images": {"original": b64jpg(for_display(img, 640)[0]), "annotated": b64jpg(draw_board(img, r["items"]))},
+        }
+        res["timings"]["analysis_total_ms"] = (time.perf_counter() - t0) * 1e3
+        self.history.insert(0, {k: res[k] for k in ("id", "source", "count", "sentence")}
+                            | {"thumb": res["images"]["annotated"]})
+        del self.history[12:]
+        return res
 
     def analyze(self, data: bytes, opts: dict, source: str, ble_t: dict | None = None):
         t0 = time.perf_counter()
         img = decode(data)
+        if opts.get("mode", self.mode) == "board":
+            return self.analyze_board(img, data, opts, source, ble_t, t0)
         use_pre = opts.get("pre", True)
         pre = DEFAULT_PRE if use_pre else PreCfg()
         tta = opts.get("tta", DEFAULT_TTA)
@@ -144,16 +167,10 @@ class State:
         h, w = img.shape[:2]
         mode = opts.get("mode", self.mode)
 
-        if mode == "chip":
-            cc = ChipCounter(self.chip_detector_for, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
-            r = cc.count(img)
-            sentence = chip_sentence(r["people"])
-            others = []
-        else:
-            pc = PeopleCounter(self.detector, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
-            r = pc.count(img)
-            sentence = people_sentence(r["people"], w)
-            others = [o for o in r["others"] if o["conf"] >= 0.35]
+        pc = PeopleCounter(self.detector, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
+        r = pc.count(img)
+        sentence = people_sentence(r["people"], w)
+        others = [o for o in r["others"] if o["conf"] >= 0.35]
 
         res = {
             "id": int(time.time() * 1000), "source": source, "mode": mode,
@@ -162,7 +179,7 @@ class State:
             "size": [w, h], "bytes": len(data), "pre_steps": r["pre_steps"], "pre_on": use_pre,
             "timings": {**(ble_t or {}), **r["timings"]},
         }
-        if mode != "chip" and opts.get("compare", True):
+        if opts.get("compare", True):
             raw = PeopleCounter(self.detector, PreCfg(), imgsz=320, tta=False, conf=conf).count(img)
             res["count_baseline"] = raw["count"]
         summ = summarize(others, w, h, top=4)
@@ -197,19 +214,12 @@ async def api_state(req):
 
 
 async def api_mode(req):
-    """Feature flag: troca o modo de detecção (pessoas <-> chip-em-placa)."""
+    """Feature flag: troca o modo de detecção (pessoas <-> placa)."""
     st: State = req.app["st"]
     body = await req.json()
     mode = body.get("mode")
     if mode not in MODES:
         return j({"error": f"Modo inválido: {mode!r}. Use um de {MODES}."}, 400)
-    if mode == "chip":
-        from .vision import MODELS
-        missing = [s for s in (256, 320, 640) if not (MODELS / f"pcb_{s}.onnx").exists()]
-        if len(missing) == 3:
-            return j({"error": "Modo 'chip' ainda não tem modelo treinado em models/pcb_*.onnx. "
-                                "Veja docs/setup_guide.md (seção de detecção de chip em placa).",
-                      "mode": st.mode}, 409)
     st.mode = mode
     return j({"ok": True, "mode": st.mode})
 
