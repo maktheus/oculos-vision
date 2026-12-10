@@ -1,4 +1,5 @@
 mod describe;
+mod draw;
 mod glasses;
 mod people;
 mod preprocess;
