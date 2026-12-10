@@ -294,27 +294,41 @@ class RDBKGlasses:
     async def get_media_trigger(self) -> Optional[bytes]:
         return await self.send(RB.Cmd.BKGetMediaTrigger)
 
-    async def capture_live(self, timeout: float = 15.0) -> tuple[Optional[bytes], dict]:
+    async def capture_live(self, timeout: float = 15.0, attempts: int = 3) -> tuple[Optional[bytes], dict]:
         """Dispara BKTestCamera: tira uma foto AO VIVO e a recebe inteira por
         BLE, sem botão físico e sem a troca de Wi-Fi/FTP. Não documentado
         pelo app oficial como "tirar foto" — foi achado testando o comando
         de diagnóstico de câmera (ver docs/investigacao_protocolo_ble.md,
         seção 10). Retorna (jpeg, timings), mesmo formato de
-        capture_thumbnail()."""
+        capture_thumbnail().
+
+        Às vezes 1-2 fragmentos BLE do final da foto se perdem (notificação
+        sem confirmação, sem retransmissão) e o JPEG chega truncado — decodifica
+        como imagem cortada/corrompida. Antes isso era devolvido como se fosse
+        sucesso; agora tenta de novo (o comando aceita ser chamado em sequência)
+        e só desiste depois de `attempts` tentativas, devolvendo erro para o
+        chamador cair no fallback Wi-Fi/FTP em vez de analisar foto quebrada."""
         t0 = time.perf_counter()
-        payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
-        t1 = time.perf_counter()
-        if not payload:
-            return None, {"error": "BKTestCamera não respondeu", "shutter_ms": (t1 - t0) * 1e3}
-        info = RB.test_camera_photo(payload)
-        if not info or not info["jpeg"]:
-            return None, {"error": f"BKTestCamera: resposta inesperada ({len(payload)} bytes)",
-                          "shutter_ms": (t1 - t0) * 1e3}
-        if not info["complete"]:
-            log.warning("BKTestCamera: JPEG incompleto (%d de %d bytes declarados)",
-                        len(info["jpeg"]), info["declared_len"])
-        return info["jpeg"], {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": 0.0,
-                               "live": True, "width": info["width"], "height": info["height"]}
+        last_err = "sem resposta"
+        for i in range(1, attempts + 1):
+            payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
+            if not payload:
+                last_err = "BKTestCamera não respondeu"
+                continue
+            info = RB.test_camera_photo(payload)
+            if not info or not info["jpeg"]:
+                last_err = f"BKTestCamera: resposta inesperada ({len(payload)} bytes)"
+                continue
+            if not info["complete"]:
+                log.warning("BKTestCamera: JPEG incompleto (%d de %d bytes declarados), tentativa %d/%d",
+                            len(info["jpeg"]), info["declared_len"], i, attempts)
+                last_err = f"JPEG incompleto ({len(info['jpeg'])}/{info['declared_len']} bytes)"
+                continue
+            t1 = time.perf_counter()
+            return info["jpeg"], {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": 0.0,
+                                   "live": True, "width": info["width"], "height": info["height"],
+                                   "attempts": i}
+        return None, {"error": last_err, "shutter_ms": (time.perf_counter() - t0) * 1e3}
 
     async def capture_thumbnail(self, size: int = 0, timeout: float = 40.0) -> tuple[Optional[bytes], dict]:
         """Compatível com a interface do HeyCyan (mesmo retorno). `size` é
