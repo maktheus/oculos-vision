@@ -331,7 +331,6 @@ async def api_capture(req):
     if not st.glasses:
         return j({"error": "Conecte os óculos primeiro"}, 400)
     opts = await req.json() if req.can_read_body else {}
-    log.warning("api_capture: pedido recebido (mode=%s)", opts.get("mode", st.mode))
     if st.lock.locked():
         return j({"error": "Captura em andamento"}, 429)
     async with st.lock:

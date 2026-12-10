@@ -19,29 +19,6 @@ class WrongProtocol(RuntimeError):
     sinal de que o dispositivo fala outra família de protocolo."""
 
 
-def _request_fast_connection(client: BleakClient):
-    """Pede ao Windows (11+) o intervalo de conexão BLE mais agressivo
-    suportado (preset "throughput_optimized" da WinRT, 12 unidades = 15ms —
-    não existe forma pública de pedir um valor customizado menor). Testado
-    em bancada (ver docs/investigacao_protocolo_ble.md seção 11): o
-    intervalo já vinha negociado em 15ms por padrão com estes óculos (nada
-    a ganhar aí), mas pedir explicitamente ainda reduziu o tempo de captura
-    em ~10-15% na prática (talvez por apertar o supervision timeout). Só
-    funciona no backend WinRT (Windows); em outro SO é um no-op seguro.
-    Mantém a referência retornada viva (WinRT reverte ao normal se o objeto
-    for coletado pelo GC) — por isso o chamador guarda e fecha no disconnect."""
-    backend = getattr(client, "_backend", None)
-    requester = getattr(backend, "_requester", None)
-    if requester is None:
-        return None
-    try:
-        from winrt.windows.devices.bluetooth import BluetoothLEPreferredConnectionParameters as P
-        return requester.request_preferred_connection_parameters(P.throughput_optimized)
-    except Exception as e:
-        log.debug("não consegui pedir parâmetros de conexão BLE mais rápidos (%s) — seguindo com o padrão", e)
-        return None
-
-
 async def _connect_with_retry(client: BleakClient, attempts: int = 3, backoff: float = 1.0):
     """Pareamento BLE é instável por natureza (adapter ocupado, dispositivo
     só aceita 1 conexão por vez, rádio ainda "acordando"). Tenta de novo com
@@ -218,9 +195,6 @@ class RDBKGlasses:
         self._waiters: dict[int, asyncio.Future] = {}
         self._frag_cmd: Optional[int] = None
         self._frag_buf = bytearray()
-        self._conn_param_request = None
-        self._keepalive_task: Optional[asyncio.Task] = None
-        self._cmd_lock = asyncio.Lock()
         self.battery = -1
 
     async def __aenter__(self):
@@ -239,65 +213,27 @@ class RDBKGlasses:
         if not self._w or not n:
             raise WrongProtocol("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
         await self.client.start_notify(n, self._on_notify)
-        self._conn_param_request = _request_fast_connection(self.client)
-        self._keepalive_task = asyncio.create_task(self._keepalive_loop())
         log.info("RD Glass conectado, MTU=%s", self.client.mtu_size)
 
-    async def _keepalive_loop(self):
-        """Sem tráfego, a conexão BLE "dorme" (intervalo de conexão volta a
-        ficar lento) entre um clique e o próximo — foi medido: um único ping
-        de "acordar" bem antes do BKTestCamera (em capture_live) não é
-        suficiente depois de alguns segundos realmente parado, e a 1ª
-        tentativa de foto continua truncando quase sempre nesse caso (só não
-        aparecia nos testes em loop rápido, que não dão tempo da conexão
-        "dormir" entre uma captura e outra). Mantém um ping bem leve
-        (bateria) rodando o tempo todo enquanto conectado, pra conexão nunca
-        ficar tempo demais sem tráfego."""
-        try:
-            while True:
-                await asyncio.sleep(4.0)
-                try:
-                    await self.send(RB.Cmd.BKGetBatteryInfo, wait=2.0)
-                except Exception:
-                    pass
-        except asyncio.CancelledError:
-            pass
-
     async def disconnect(self):
-        if self._keepalive_task is not None:
-            self._keepalive_task.cancel()
-            self._keepalive_task = None
-        if self._conn_param_request is not None:
-            try:
-                self._conn_param_request.close()
-            except Exception:
-                pass
-            self._conn_param_request = None
         if self.client and self.client.is_connected:
             await self.client.disconnect()
 
     async def send(self, cmd: RB.Cmd, payload: bytes = b"", wait: float = 3.0) -> Optional[bytes]:
         """Send a command and wait for the matching response cmd (same id).
-        Returns the response payload, or None on timeout.
-
-        Serializado com um lock: o dispositivo só conversa um comando por
-        vez, e _on_notify só remonta UMA resposta fragmentada por vez
-        (self._frag_cmd/self._frag_buf). Sem isso o ping de keepalive podia
-        disparar no meio da transferência grande do BKTestCamera e embaralhar
-        a remontagem — piorando o truncamento em vez de ajudar."""
-        async with self._cmd_lock:
-            fut = asyncio.get_event_loop().create_future()
-            self._waiters[int(cmd)] = fut
-            for frame in RB.build_frames(int(cmd), payload, self._seq):
-                self._seq = (self._seq + 1) % 256
-                await self.client.write_gatt_char(self._w, frame, response=True)
-            try:
-                return await asyncio.wait_for(fut, wait)
-            except asyncio.TimeoutError:
-                log.warning("sem resposta para cmd=%s em %.1fs", cmd, wait)
-                return None
-            finally:
-                self._waiters.pop(int(cmd), None)
+        Returns the response payload, or None on timeout."""
+        fut = asyncio.get_event_loop().create_future()
+        self._waiters[int(cmd)] = fut
+        for frame in RB.build_frames(int(cmd), payload, self._seq):
+            self._seq = (self._seq + 1) % 256
+            await self.client.write_gatt_char(self._w, frame, response=True)
+        try:
+            return await asyncio.wait_for(fut, wait)
+        except asyncio.TimeoutError:
+            log.warning("sem resposta para cmd=%s em %.1fs", cmd, wait)
+            return None
+        finally:
+            self._waiters.pop(int(cmd), None)
 
     def _on_notify(self, _ch, data: bytearray):
         # BKTestCamera (foto ao vivo via BLE, ver RB.Cmd.BKTestCamera) chega
@@ -358,53 +294,27 @@ class RDBKGlasses:
     async def get_media_trigger(self) -> Optional[bytes]:
         return await self.send(RB.Cmd.BKGetMediaTrigger)
 
-    async def capture_live(self, timeout: float = 15.0, attempts: int = 2) -> tuple[Optional[bytes], dict]:
+    async def capture_live(self, timeout: float = 15.0) -> tuple[Optional[bytes], dict]:
         """Dispara BKTestCamera: tira uma foto AO VIVO e a recebe inteira por
         BLE, sem botão físico e sem a troca de Wi-Fi/FTP. Não documentado
         pelo app oficial como "tirar foto" — foi achado testando o comando
         de diagnóstico de câmera (ver docs/investigacao_protocolo_ble.md,
         seção 10). Retorna (jpeg, timings), mesmo formato de
-        capture_thumbnail().
-
-        Às vezes 1-2 fragmentos BLE do final da foto se perdem (notificação
-        sem confirmação, sem retransmissão) e o JPEG chega truncado — decodifica
-        como imagem cortada/corrompida. Antes isso era devolvido como se fosse
-        sucesso; agora tenta de novo (o comando aceita ser chamado em sequência)
-        e só desiste depois de `attempts` tentativas, devolvendo erro para o
-        chamador cair no fallback Wi-Fi/FTP em vez de analisar foto quebrada.
-
-        Hipótese testada: a 1ª tentativa trunca quase sempre (praticamente
-        toda vez — cada tentativa extra é um OBTURADOR REAL de novo, não um
-        reenvio), e a 2ª costuma vir completa. Isso bate com a conexão BLE
-        estar "dormindo" (intervalo de conexão lento) e só acelerar depois do
-        primeiro tráfego grande. Manda um comando bem leve (bateria) antes do
-        comando pesado pra "acordar" a conexão sem gastar um obturador real."""
+        capture_thumbnail()."""
         t0 = time.perf_counter()
-        last_err = "sem resposta"
-        try:
-            await self.send(RB.Cmd.BKGetBatteryInfo, wait=3.0)
-        except Exception:
-            pass
-        for i in range(1, attempts + 1):
-            log.warning("BKTestCamera: disparando obturador real (tentativa %d/%d)", i, attempts)
-            payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
-            if not payload:
-                last_err = "BKTestCamera não respondeu"
-                continue
-            info = RB.test_camera_photo(payload)
-            if not info or not info["jpeg"]:
-                last_err = f"BKTestCamera: resposta inesperada ({len(payload)} bytes)"
-                continue
-            if not info["complete"]:
-                log.warning("BKTestCamera: JPEG incompleto (%d de %d bytes declarados), tentativa %d/%d",
-                            len(info["jpeg"]), info["declared_len"], i, attempts)
-                last_err = f"JPEG incompleto ({len(info['jpeg'])}/{info['declared_len']} bytes)"
-                continue
-            t1 = time.perf_counter()
-            return info["jpeg"], {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": 0.0,
-                                   "live": True, "width": info["width"], "height": info["height"],
-                                   "attempts": i}
-        return None, {"error": last_err, "shutter_ms": (time.perf_counter() - t0) * 1e3}
+        payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
+        t1 = time.perf_counter()
+        if not payload:
+            return None, {"error": "BKTestCamera não respondeu", "shutter_ms": (t1 - t0) * 1e3}
+        info = RB.test_camera_photo(payload)
+        if not info or not info["jpeg"]:
+            return None, {"error": f"BKTestCamera: resposta inesperada ({len(payload)} bytes)",
+                          "shutter_ms": (t1 - t0) * 1e3}
+        if not info["complete"]:
+            log.warning("BKTestCamera: JPEG incompleto (%d de %d bytes declarados)",
+                        len(info["jpeg"]), info["declared_len"])
+        return info["jpeg"], {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": 0.0,
+                               "live": True, "width": info["width"], "height": info["height"]}
 
     async def capture_thumbnail(self, size: int = 0, timeout: float = 40.0) -> tuple[Optional[bytes], dict]:
         """Compatível com a interface do HeyCyan (mesmo retorno). `size` é
