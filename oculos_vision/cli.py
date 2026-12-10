@@ -256,8 +256,10 @@ def main(argv=None):
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--mock", action="store_true", help="óculos simulado (demo sem hardware)")
     s.add_argument("--no-browser", action="store_true")
+    s.add_argument("--host", default="127.0.0.1",
+                   help="0.0.0.0 para acessar de outro aparelho (celular) na mesma rede Wi-Fi")
     s.set_defaults(f=lambda a: __import__("oculos_vision.server", fromlist=["serve"]).serve(
-        a.port, a.mock, not a.no_browser))
+        a.port, a.mock, not a.no_browser, a.host))
 
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.WARNING,

@@ -173,8 +173,16 @@ async function api(path, body, isForm){
   return d;
 }
 function msg(el, text, kind='err'){ const m=$(el); if(!text){m.className='msg';m.textContent='';return;} m.className='msg '+kind; m.textContent=text; }
-function opts(){ return {pre:$('#optPre').checked, tta:$('#optTta').checked, conf:parseFloat($('#optConf').value),
-  mode:$('#optMode').value, compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked}; }
+function opts(){
+  const o = {pre:$('#optPre').checked, tta:$('#optTta').checked,
+    mode:$('#optMode').value, compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked};
+  // Só manda "conf" se o usuário mexeu no slider: sem isso, o servidor sempre
+  // recebia 0.25 (valor inicial do slider), nunca decidia sozinho um limiar
+  // menor para foto cheia (ver DEFAULT_CONF_FULLRES em server.py) — motivo de
+  // uma pessoa de perfil/cortada na borda não ser contada nem falada.
+  if(state.confTouched) o.conf = parseFloat($('#optConf').value);
+  return o;
+}
 
 function setConn(dev){
   state.connected = !!dev;
@@ -188,7 +196,7 @@ function setConn(dev){
   if(!dev) stopAuto();
 }
 
-$('#optConf').oninput = e => $('#confVal').textContent = parseFloat(e.target.value).toFixed(2);
+$('#optConf').oninput = e => { state.confTouched = true; $('#confVal').textContent = parseFloat(e.target.value).toFixed(2); };
 
 function setModeButtons(mode){ state.mode = mode; $('#optMode').value = mode; }
 $('#optMode').onchange = e => api('/api/mode', {mode: e.target.value}).catch(()=>{});
