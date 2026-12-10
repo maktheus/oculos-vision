@@ -7,6 +7,7 @@ talks to it over a tiny JSON API on 127.0.0.1.
 
 import asyncio
 import base64
+import hashlib
 import itertools
 import logging
 import time
@@ -125,6 +126,7 @@ class State:
         self.history = []
         self._dets = {}
         self._board = None
+        self.last_photo_hash = None   # evita repetir a narração da mesma foto (botão não apertado de novo)
 
     def detector(self, imgsz, model_name="yolo11n"):
         key = (model_name, imgsz)
@@ -342,6 +344,16 @@ async def api_capture(req):
         if not jpeg:
             return j({"error": "Thumbnail não chegou mesmo após 2 tentativas (timeout). "
                                 "Verifique se os óculos ainda estão ligados/no alcance.", "retries": 2}, 504)
+        if opts.get("skip_duplicates", True):
+            # Não há comando de "tirar foto" por software nesta família (RD Glass):
+            # a captura busca a última foto já salva no cartão. Sem apertar o botão
+            # físico de novo, isso devolveria sempre a mesma foto — o que faria o
+            # modo automático repetir a mesma contagem/fala a cada N segundos.
+            digest = hashlib.sha1(jpeg).hexdigest()
+            if digest == st.last_photo_hash:
+                return j({"skip": True, "mode": opts.get("mode", st.mode),
+                          "hint": "Mesma foto de antes. Aperte o botão físico dos óculos para tirar uma nova."})
+            st.last_photo_hash = digest
         res = await asyncio.to_thread(st.analyze, jpeg, opts, "óculos", ble_t)
         res["timings"]["end_to_end_ms"] = (time.perf_counter() - t0) * 1e3
         if opts.get("save", True):

@@ -59,3 +59,5 @@ eval/            scripts de avaliação + resultados
 - O thumbnail BLE é minúsculo. Ele conta bem pessoas em primeiro plano; para multidão, use a foto full-res via Wi-Fi (próximo passo).
 - Câmera e microfone não funcionam ao mesmo tempo no modo BLE.
 - Os pesos YOLO11 são da Ultralytics, sob licença **AGPL-3.0**.
+- **Captura ao vivo (RD Glass):** achamos que `BKTestCamera` (comando catalogado como "só diagnóstico") na verdade tira uma foto real e a devolve pela BLE, sem botão físico e sem o Wi-Fi/FTP — ~2-3 s, contra ~4-5 s do caminho antigo. Usado automaticamente, com o Wi-Fi/FTP como rede de segurança. Detalhes em [`docs/investigacao_protocolo_ble.md`](docs/investigacao_protocolo_ble.md#10-bktestcamera-é-foto-ao-vivo-via-ble--não-é-só-diagnóstico-2026-12-10).
+- A fala do resultado (`speechSynthesis`) sai no dispositivo de áudio padrão do Windows — para sair nos óculos, pareie-os com perfil de áudio completo (A2DP/"fone de ouvido", não só Hands-Free) e selecione-os como saída padrão em Configurações → Som.

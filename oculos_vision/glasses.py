@@ -193,6 +193,8 @@ class RDBKGlasses:
         self._seq = 0
         self._buf = bytearray()
         self._waiters: dict[int, asyncio.Future] = {}
+        self._frag_cmd: Optional[int] = None
+        self._frag_buf = bytearray()
         self.battery = -1
 
     async def __aenter__(self):
@@ -234,14 +236,28 @@ class RDBKGlasses:
             self._waiters.pop(int(cmd), None)
 
     def _on_notify(self, _ch, data: bytearray):
-        # Frames fit in one notification for every response we use so far;
-        # fragmentation (flag 0xC0) isn't handled beyond logging a warning.
-        parsed = RB.parse_frame(bytes(data))
+        # BKTestCamera (foto ao vivo via BLE, ver RB.Cmd.BKTestCamera) chega
+        # fragmentada em várias notificações com o mesmo cmd id: flag 0xC0
+        # ("mais vem") em todas menos a última (0x40). Remonta antes de despachar.
+        parsed = RB.parse_frame_flagged(bytes(data))
         if not parsed:
             log.debug("RX (não reconhecido): %s", bytes(data).hex())
             return
-        cmd, payload = parsed
-        log.debug("RX cmd=%s payload=%s", cmd, payload.hex())
+        flag, cmd, chunk = parsed
+        if flag & RB.FLAG_MORE_BIT:
+            if self._frag_cmd not in (None, cmd):
+                log.warning("fragmento de cmd=%s chegou com remontagem de cmd=%s pendente; descartando a anterior", cmd, self._frag_cmd)
+                self._frag_buf.clear()
+            self._frag_cmd = cmd
+            self._frag_buf.extend(chunk)
+            return
+        if self._frag_cmd == cmd:
+            self._frag_buf.extend(chunk)
+            payload = bytes(self._frag_buf)
+            self._frag_cmd, self._frag_buf = None, bytearray()
+        else:
+            payload = chunk
+        log.debug("RX cmd=%s payload=%d bytes", cmd, len(payload))
         if cmd == RB.Cmd.BKGetBatteryInfo and payload:
             self.battery = payload[0]
         fut = self._waiters.get(cmd)
@@ -278,13 +294,39 @@ class RDBKGlasses:
     async def get_media_trigger(self) -> Optional[bytes]:
         return await self.send(RB.Cmd.BKGetMediaTrigger)
 
+    async def capture_live(self, timeout: float = 15.0) -> tuple[Optional[bytes], dict]:
+        """Dispara BKTestCamera: tira uma foto AO VIVO e a recebe inteira por
+        BLE, sem botão físico e sem a troca de Wi-Fi/FTP. Não documentado
+        pelo app oficial como "tirar foto" — foi achado testando o comando
+        de diagnóstico de câmera (ver docs/investigacao_protocolo_ble.md,
+        seção 10). Retorna (jpeg, timings), mesmo formato de
+        capture_thumbnail()."""
+        t0 = time.perf_counter()
+        payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
+        t1 = time.perf_counter()
+        if not payload:
+            return None, {"error": "BKTestCamera não respondeu", "shutter_ms": (t1 - t0) * 1e3}
+        info = RB.test_camera_photo(payload)
+        if not info or not info["jpeg"]:
+            return None, {"error": f"BKTestCamera: resposta inesperada ({len(payload)} bytes)",
+                          "shutter_ms": (t1 - t0) * 1e3}
+        if not info["complete"]:
+            log.warning("BKTestCamera: JPEG incompleto (%d de %d bytes declarados)",
+                        len(info["jpeg"]), info["declared_len"])
+        return info["jpeg"], {"shutter_ms": (t1 - t0) * 1e3, "ble_transfer_ms": 0.0,
+                               "live": True, "width": info["width"], "height": info["height"]}
+
     async def capture_thumbnail(self, size: int = 0, timeout: float = 40.0) -> tuple[Optional[bytes], dict]:
-        """Compatível com a interface do HeyCyan (mesmo retorno), mas o
-        caminho é bem diferente: liga Wi-Fi/FTP nos óculos, troca a rede
-        Wi-Fi deste PC para a deles, baixa a foto mais recente por FTP e
-        volta para a rede original. Windows apenas; ver
-        docs/investigacao_protocolo_ble.md. `size` é ignorado (não existe
-        "thumbnail" nesta família — é a foto em resolução cheia)."""
+        """Compatível com a interface do HeyCyan (mesmo retorno). `size` é
+        ignorado (não existe "thumbnail" nesta família — é a foto em
+        resolução cheia). Tenta primeiro capture_live() (foto ao vivo via
+        BKTestCamera, ~1-2s, sem trocar a rede Wi-Fi do PC); se não
+        responder, cai para o caminho Wi-Fi/FTP (foto já salva no cartão,
+        dispara só no botão físico, ~4-5s) como rede de segurança."""
+        jpeg, t = await self.capture_live(timeout=12.0)
+        if jpeg:
+            return jpeg, t
+        log.warning("capture_live() falhou (%s), caindo para Wi-Fi/FTP", t.get("error", "?"))
         t0 = time.perf_counter()
         info = await self.enable_photo_wifi_ftp()
         if not info or info.get("status", 2) > 1:

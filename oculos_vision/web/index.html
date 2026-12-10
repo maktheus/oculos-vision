@@ -123,7 +123,7 @@
       <label class="sw"><span>TTA (espelhar e somar)<small>recupera pessoas perdidas, ~2× inferência</small></span><input type="checkbox" id="optTta"></label>
       <label class="sw"><span>Confiança mínima <b id="confVal">0.25</b><small>menor = conta mais, erra mais</small></span><input type="range" id="optConf" min="0.10" max="0.60" step="0.05" value="0.25"></label>
       <label class="sw"><span>Comparar sem pré-processamento<small>mostra a contagem baseline ao lado</small></span><input type="checkbox" id="optCmp" checked></label>
-      <label class="sw"><span>Falar o resultado<small>voz pt-BR no PC (sai nos óculos se pareados como fone)</small></span><input type="checkbox" id="optSpeak"></label>
+      <label class="sw"><span>Falar o resultado<small>voz pt-BR no PC (sai nos óculos se pareados como fone)</small></span><input type="checkbox" id="optSpeak" checked></label>
       <label class="sw"><span>Upload como thumbnail BLE<small>reduz a imagem enviada para 128 px / JPEG 30</small></span><input type="checkbox" id="optSim"></label>
     </section>
 
@@ -131,7 +131,7 @@
       <h2>Modo automático</h2>
       <div class="row">
         <span style="color:var(--muted)">Capturar a cada</span>
-        <input type="number" id="autoSec" value="3" min="1" step="1"> <span style="color:var(--muted)">s</span>
+        <input type="number" id="autoSec" value="6" min="1" step="1"> <span style="color:var(--muted)">s</span>
         <button id="btnAuto">Iniciar</button>
       </div>
     </section>
@@ -226,7 +226,11 @@ $('#btnBatt').onclick = async () => { try{ const d=await api('/api/battery', {})
 async function capture(){
   if(state.busy || !state.connected) return;
   state.busy=true; const b=$('#btnCap'); b.disabled=true; b.innerHTML='<span class="spin"></span> Capturando…'; msg('#capMsg');
-  try{ render(await api('/api/capture', opts())); }
+  try{
+    const r = await api('/api/capture', opts());
+    if(r.skip){ msg('#capMsg', state.auto ? '' : r.hint); }   // mesma foto: silencioso no modo automático
+    else render(r);
+  }
   catch(e){ msg('#capMsg', e.message); }
   state.busy=false; b.disabled=!state.connected; b.textContent='📷 Capturar';
 }
@@ -301,7 +305,8 @@ function render(r){
       </div>
     </div>`;
   if($('#optSpeak').checked && 'speechSynthesis' in window){
-    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(r.sentence); u.lang='pt-BR'; u.rate=1.15; speechSynthesis.speak(u);
+    const texto = r.sentence + (r.others_sentence ? ' ' + r.others_sentence : '');
+    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=1.15; speechSynthesis.speak(u);
   }
   loadHist();
 }

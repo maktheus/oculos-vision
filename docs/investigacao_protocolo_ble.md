@@ -497,6 +497,94 @@ Depois do teste, o Wi-Fi do PC voltou sozinho para a rede original e os
   código sempre lê as credenciais da resposta do próprio óculo, nunca
   usa valor fixo no código.
 
+## 10. `BKTestCamera` é foto ao vivo via BLE — não é só diagnóstico (2026-12-10)
+
+O comando `BKTestCamera` (0x1303 / 4867), catalogado na seção 6.4 como "testa
+a câmera (comando de diagnóstico, não tira foto 'de verdade' para o
+usuário)", na prática **tira uma foto real e a devolve inteira pela
+notificação BLE**, sem precisar do botão físico nem do fluxo Wi-Fi/FTP. Foi
+achado testando o comando diretamente nos óculos reais, comparando a
+listagem de arquivos do FTP antes/depois (nenhum arquivo novo apareceu lá —
+a foto não é salva no cartão, só trafega pela BLE).
+
+### 10.1 Formato da resposta
+
+```
+offset  tam  campo
+------  ---  -----
+0       1    status (1 = ok)
+1       1    desconhecido (sempre visto como 1)
+2-3     2    largura, big-endian (visto: 800)
+4-5     2    altura, big-endian (visto: 600)
+6-9     4    tamanho do JPEG que segue, big-endian (visto: ~46-48 KB)
+10..    N    JPEG (começa em 0xFFD8, termina em 0xFFD9)
+```
+
+Decodificador: `oculos_vision/protocol_rdbk.py:test_camera_photo()`.
+
+### 10.2 Fragmentação com um flag novo, não documentado em nenhum lugar
+
+Esse payload (até ~48 KB) não cabe numa notificação BLE só, então vem em
+~250 notificações. O framing geral (seção 6.2) descreve só dois valores de
+flag no byte 1: `0x40` (quadro único/último) e `0xC0` (há mais
+fragmentos). **O fluxo de `BKTestCamera` usa outro par: `0x60` (último) e
+`0xE0` (mais vem)** — nunca visto em nenhuma resposta anterior porque todas
+cabiam num quadro só. Capturando os bytes crus de uma transferência
+completa (250 notificações, ver abaixo), ficou claro que o bit que importa
+de verdade é sempre o `0x80`:
+
+| flag | bit 0x80 | significado |
+|---|---|---|
+| `0x40` | 0 | quadro único (comandos pequenos, ex. bateria) |
+| `0xC0` | 1 | "mais vem" (fragmentação normal, pouco usada) |
+| `0x60` | 0 | último quadro **de um fluxo grande** (ex. foto) |
+| `0xE0` | 1 | "mais vem" **de um fluxo grande** |
+
+Ou seja: `mais_vem = bool(flag & 0x80)`, nunca comparar o byte inteiro por
+igualdade. Implementado em `glasses.py:RDBKGlasses._on_notify()`, que
+remonta o payload completo antes de despachar para quem espera a resposta
+do comando.
+
+### 10.3 Por que isso importa
+
+- **Muito mais rápido**: ~2-3 s ponta a ponta (testado: 1,8-2,3 s só na
+  captura), contra ~4-5 s do caminho Wi-Fi/FTP (troca de rede do PC
+  incluída).
+- **Não precisa do botão físico**: dispara por software, de verdade —
+  resolve a maior limitação que a seção 6.6 apontava ("não achei nenhum
+  `BKTakePhoto`").
+- **Não troca a rede Wi-Fi do PC**: a captura inteira acontece pela
+  conexão BLE já aberta.
+- **Testado com pessoa real**: JPEG 800×600 de ~48 KB, decodificado e
+  rodado no pipeline de contagem (`people.py`) sem nenhuma adaptação —
+  contou corretamente 1 pessoa numa foto e 0 em outra.
+
+### 10.4 Integração
+
+`RDBKGlasses.capture_thumbnail()` (mesma assinatura usada pelo resto do
+app) agora tenta `capture_live()` (este caminho) primeiro; se
+`BKTestCamera` não responder em 12 s, cai automaticamente para o caminho
+Wi-Fi/FTP antigo como rede de segurança. Nenhum outro código do projeto
+precisou mudar — `server.py` continua chamando `capture_thumbnail()` como
+antes.
+
+### 10.5 Limitações e o que falta confirmar
+
+- A resolução vista (800×600) pode não ser a máxima da câmera — não testei
+  variar algum parâmetro de tamanho (não há nenhum campo de tamanho no
+  comando, ele não recebe payload).
+- Em condições reais, às vezes o JPEG chega truncado (menos bytes que o
+  campo de tamanho declarado) — `glasses.py` loga um aviso quando isso
+  acontece; ainda não investiguei a causa (perda de notificação BLE?
+  MTU?).
+- Não testei o comportamento com o app oficial do celular aberto ao mesmo
+  tempo (os óculos só aceitam 1 conexão BLE; é esperado que conflite, mas
+  não confirmado para este comando especificamente).
+- Como esse comando não está documentado como "tirar foto" em lugar
+  nenhum do SDK decompilado, é possível que o firmware não tenha sido
+  pensado para ser chamado assim repetidamente (ex. em modo automático a
+  cada poucos segundos) — sem dados de uso prolongado ainda.
+
 ## Arquivos desta investigação
 
 - `_apk_download/cyan.xapk`, `_apk_download/rdglass.xapk` — XAPKs baixados,
