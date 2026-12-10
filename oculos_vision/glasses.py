@@ -19,6 +19,29 @@ class WrongProtocol(RuntimeError):
     sinal de que o dispositivo fala outra família de protocolo."""
 
 
+def _request_fast_connection(client: BleakClient):
+    """Pede ao Windows (11+) o intervalo de conexão BLE mais agressivo
+    suportado (preset "throughput_optimized" da WinRT, 12 unidades = 15ms —
+    não existe forma pública de pedir um valor customizado menor). Testado
+    em bancada (ver docs/investigacao_protocolo_ble.md seção 11): o
+    intervalo já vinha negociado em 15ms por padrão com estes óculos (nada
+    a ganhar aí), mas pedir explicitamente ainda reduziu o tempo de captura
+    em ~10-15% na prática (talvez por apertar o supervision timeout). Só
+    funciona no backend WinRT (Windows); em outro SO é um no-op seguro.
+    Mantém a referência retornada viva (WinRT reverte ao normal se o objeto
+    for coletado pelo GC) — por isso o chamador guarda e fecha no disconnect."""
+    backend = getattr(client, "_backend", None)
+    requester = getattr(backend, "_requester", None)
+    if requester is None:
+        return None
+    try:
+        from winrt.windows.devices.bluetooth import BluetoothLEPreferredConnectionParameters as P
+        return requester.request_preferred_connection_parameters(P.throughput_optimized)
+    except Exception as e:
+        log.debug("não consegui pedir parâmetros de conexão BLE mais rápidos (%s) — seguindo com o padrão", e)
+        return None
+
+
 async def _connect_with_retry(client: BleakClient, attempts: int = 3, backoff: float = 1.0):
     """Pareamento BLE é instável por natureza (adapter ocupado, dispositivo
     só aceita 1 conexão por vez, rádio ainda "acordando"). Tenta de novo com
@@ -195,6 +218,7 @@ class RDBKGlasses:
         self._waiters: dict[int, asyncio.Future] = {}
         self._frag_cmd: Optional[int] = None
         self._frag_buf = bytearray()
+        self._conn_param_request = None
         self.battery = -1
 
     async def __aenter__(self):
@@ -213,9 +237,16 @@ class RDBKGlasses:
         if not self._w or not n:
             raise WrongProtocol("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
         await self.client.start_notify(n, self._on_notify)
+        self._conn_param_request = _request_fast_connection(self.client)
         log.info("RD Glass conectado, MTU=%s", self.client.mtu_size)
 
     async def disconnect(self):
+        if self._conn_param_request is not None:
+            try:
+                self._conn_param_request.close()
+            except Exception:
+                pass
+            self._conn_param_request = None
         if self.client and self.client.is_connected:
             await self.client.disconnect()
 
