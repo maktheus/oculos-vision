@@ -234,6 +234,13 @@ $('#btnBatt').onclick = async () => { try{ const d=await api('/api/battery', {})
 async function capture(){
   if(state.busy || !state.connected) return;
   state.busy=true; const b=$('#btnCap'); b.disabled=true; b.innerHTML='<span class="spin"></span> Capturando…'; msg('#capMsg');
+  // A foto em si leva ~2s (transferência BLE, não dá pra acelerar por software:
+  // o MTU já está no máximo). Fala "capturando" na hora para não parecer travado.
+  if(!state.auto && $('#optSpeak').checked && 'speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const ack = new SpeechSynthesisUtterance('Capturando.'); ack.lang='pt-BR'; ack.rate=1.2;
+    speechSynthesis.speak(ack);
+  }
   try{
     const r = await api('/api/capture', opts());
     if(r.skip){ msg('#capMsg', state.auto ? '' : r.hint); }   // mesma foto: silencioso no modo automático
