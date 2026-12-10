@@ -124,6 +124,7 @@
       <label class="sw"><span>Confiança mínima <b id="confVal">0.25</b><small>menor = conta mais, erra mais</small></span><input type="range" id="optConf" min="0.10" max="0.60" step="0.05" value="0.25"></label>
       <label class="sw"><span>Comparar sem pré-processamento<small>mostra a contagem baseline ao lado</small></span><input type="checkbox" id="optCmp" checked></label>
       <label class="sw"><span>Falar o resultado<small>voz pt-BR no PC (sai nos óculos se pareados como fone)</small></span><input type="checkbox" id="optSpeak" checked></label>
+      <label class="sw"><span>Testar voz<small>fala uma frase curta na hora, sem precisar capturar (clique real = mais confiável)</small></span><button id="btnTestVoice">🔊 Testar</button></label>
       <label class="sw"><span>Upload como thumbnail BLE<small>reduz a imagem enviada para 128 px / JPEG 30</small></span><input type="checkbox" id="optSim"></label>
     </section>
 
@@ -235,13 +236,16 @@ function speakPT(texto, rate){
   if(!('speechSynthesis' in window)) return;
   const synth = speechSynthesis;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=rate||1.15;
-  synth.speak(u);
-  // Bug conhecido do Chrome: falar logo após cancel() corta as primeiras
-  // sílabas (o motor nativo ainda não "acordou"). pause()+resume() força
-  // o motor a iniciar antes de tocar o áudio de verdade.
-  synth.pause();
-  synth.resume();
+  // Bug conhecido do Chrome/Windows: speak() logo após cancel() pode sair
+  // mudo ou cortar o início (o motor SAPI ainda não "acordou"). Um pequeno
+  // atraso real resolve melhor que o truque de pause()+resume() — esse
+  // truque, batido muitas vezes seguidas (testes automáticos, modo
+  // automático), pode deixar a fila de fala "emperrada": os eventos
+  // onstart/onend continuam disparando normalmente mas nenhum áudio sai.
+  setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=rate||1.15;
+    synth.speak(u);
+  }, 80);
 }
 async function capture(){
   if(state.busy || !state.connected) return;
@@ -258,6 +262,7 @@ async function capture(){
   state.busy=false; b.disabled=!state.connected; b.textContent='📷 Capturar';
 }
 $('#btnCap').onclick = capture;
+$('#btnTestVoice').onclick = () => speakPT('Teste de voz, um, dois, três.', 1.15);
 document.addEventListener('keydown', e => { if(e.code==='Space' && e.target.tagName!=='INPUT'){ e.preventDefault(); capture(); } });
 
 async function upload(file){
