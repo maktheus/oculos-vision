@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 from aiohttp import web
 
+from .board import BoardAnalyzer, board_sentence, draw_board
 from .describe import summarize
 from .people import PeopleCounter
 from .preprocess import PreCfg
@@ -120,15 +121,41 @@ class State:
         self.lock = asyncio.Lock()
         self.history = []
         self._dets = {}
+        self._board = None
 
     def detector(self, imgsz):
         if imgsz not in self._dets:
             self._dets[imgsz] = Detector(imgsz=imgsz, conf=0.05)
         return self._dets[imgsz]
 
+    def board(self):
+        if self._board is None:
+            self._board = BoardAnalyzer()
+        return self._board
+
+    def analyze_board(self, img, data: bytes, opts: dict, source: str, ble_t: dict | None, t0: float):
+        h, w = img.shape[:2]
+        r = self.board().analyze(img, float(opts.get("conf", 0.5 if self.board().backend == "heurístico" else DEFAULT_CONF)))
+        res = {
+            "id": int(time.time() * 1000), "mode": "board", "source": source, "count": len(r["items"]),
+            "sentence": board_sentence(r, w, h), "backend": r["backend"], "counts": r["counts"],
+            "items": [{"label": i["label"], "kind": i["kind"], "conf": round(i["conf"], 3),
+                       "box": [round(c, 1) for c in i["box"]]} for i in r["items"]],
+            "size": [w, h], "bytes": len(data), "pre_on": False, "pre_steps": [],
+            "timings": {**(ble_t or {}), "preprocess_ms": 0, "inference_ms": r["ms"]},
+            "images": {"original": b64jpg(for_display(img, 640)[0]), "annotated": b64jpg(draw_board(img, r["items"]))},
+        }
+        res["timings"]["analysis_total_ms"] = (time.perf_counter() - t0) * 1e3
+        self.history.insert(0, {k: res[k] for k in ("id", "source", "count", "sentence")}
+                            | {"thumb": res["images"]["annotated"]})
+        del self.history[12:]
+        return res
+
     def analyze(self, data: bytes, opts: dict, source: str, ble_t: dict | None = None):
         t0 = time.perf_counter()
         img = decode(data)
+        if opts.get("mode") == "board":
+            return self.analyze_board(img, data, opts, source, ble_t, t0)
         use_pre = opts.get("pre", True)
         pre = DEFAULT_PRE if use_pre else PreCfg()
         tta = opts.get("tta", DEFAULT_TTA)

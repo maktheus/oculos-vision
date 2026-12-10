@@ -13,8 +13,9 @@ MODELS = Path(__file__).resolve().parent.parent / "models"
 
 
 class Detector:
-    def __init__(self, imgsz: int = 320, conf: float = 0.25, iou: float = 0.45, threads: int = 0):
-        path = MODELS / f"yolo11n_{imgsz}.onnx"
+    def __init__(self, imgsz: int = 320, conf: float = 0.25, iou: float = 0.45, threads: int = 0,
+                 model: str | Path | None = None):
+        path = Path(model) if model else MODELS / f"yolo11n_{imgsz}.onnx"
         so = ort.SessionOptions()
         so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         so.intra_op_num_threads = threads or max(1, (os.cpu_count() or 2))
@@ -28,7 +29,7 @@ class Detector:
         self.input = self.sess.get_inputs()[0].name
         self.imgsz, self.conf, self.iou = imgsz, conf, iou
         meta = self.sess.get_modelmeta().custom_metadata_map
-        self.names = ast.literal_eval(meta["names"]) if "names" in meta else {i: str(i) for i in range(80)}
+        self.names = ast.literal_eval(meta["names"]) if "names" in meta else {i: str(i) for i in range(self.sess.get_outputs()[0].shape[1] - 4)}
         self.detect(np.zeros((imgsz, imgsz, 3), np.uint8))  # warm-up
 
     def _letterbox(self, img):

@@ -12,6 +12,7 @@ MVP que conta pessoas nas fotos dos óculos AIMB-S1 (BLE, protocolo HeyCyan) e m
 - `oculos_vision/protocol.py` + `glasses.py`: BLE via bleak. Comandos vão em `de5bf72a`, notificações chegam em `de5bf729`. Foto IA = `0x41` com payload `02 01 06 02 02 02`, depois espera `0x73`, depois pede `0xFD` (JPEG ~1–2 KB).
 - `preprocess.py` + `people.py` + `vision.py`: bilateral → YOLO11n ONNX 256 (thumbnails) / 640 (full-res) → NMS só da classe pessoa.
 - `server.py` (aiohttp) + `web/index.html`: interface. `--mock` simula os óculos.
+- `board.py`: modo **Placa** (seletor "Modo" na UI, `opts.mode="board"`): chips/componentes de PCB. Usa `models/pcb_components.onnx` (YOLO treinado em PCB; não vem no repo) se existir, senão heurística OpenCV (corpos escuros retangulares → candidatos "chip"/"SMD"). Precisa de foto em resolução cheia, não do thumbnail BLE.
 - Padrões medidos em `EVAL.md`. Não troque o pré-processamento sem reavaliar com `eval/`.
 
 ## Primeiros passos sugeridos com os óculos reais
