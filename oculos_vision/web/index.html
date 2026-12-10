@@ -231,16 +231,24 @@ $('#btnDisc').onclick = async () => { await api('/api/disconnect', {}); setConn(
 $('#btnBeep').onclick = async () => { try{ await api('/api/beep', {}); }catch(e){ msg('#devMsg', e.message); } };
 $('#btnBatt').onclick = async () => { try{ const d=await api('/api/battery', {}); $('#battText').textContent=d.battery+'%'; }catch(e){ msg('#devMsg', e.message); } };
 
+function speakPT(texto, rate){
+  if(!('speechSynthesis' in window)) return;
+  const synth = speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=rate||1.15;
+  synth.speak(u);
+  // Bug conhecido do Chrome: falar logo após cancel() corta as primeiras
+  // sílabas (o motor nativo ainda não "acordou"). pause()+resume() força
+  // o motor a iniciar antes de tocar o áudio de verdade.
+  synth.pause();
+  synth.resume();
+}
 async function capture(){
   if(state.busy || !state.connected) return;
   state.busy=true; const b=$('#btnCap'); b.disabled=true; b.innerHTML='<span class="spin"></span> Capturando…'; msg('#capMsg');
   // A foto em si leva ~2s (transferência BLE, não dá pra acelerar por software:
   // o MTU já está no máximo). Fala "capturando" na hora para não parecer travado.
-  if(!state.auto && $('#optSpeak').checked && 'speechSynthesis' in window){
-    speechSynthesis.cancel();
-    const ack = new SpeechSynthesisUtterance('Capturando.'); ack.lang='pt-BR'; ack.rate=1.2;
-    speechSynthesis.speak(ack);
-  }
+  if(!state.auto && $('#optSpeak').checked) speakPT('Capturando.', 1.2);
   try{
     const r = await api('/api/capture', opts());
     if(r.skip){ msg('#capMsg', state.auto ? '' : r.hint); }   // mesma foto: silencioso no modo automático
@@ -319,9 +327,9 @@ function render(r){
         <div class="timings">${tim}</div>
       </div>
     </div>`;
-  if($('#optSpeak').checked && 'speechSynthesis' in window){
+  if($('#optSpeak').checked){
     const texto = r.sentence + (r.others_sentence ? ' ' + r.others_sentence : '');
-    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=1.15; speechSynthesis.speak(u);
+    speakPT(texto, 1.15);
   }
   loadHist();
 }
