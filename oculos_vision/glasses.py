@@ -219,6 +219,8 @@ class RDBKGlasses:
         self._frag_cmd: Optional[int] = None
         self._frag_buf = bytearray()
         self._conn_param_request = None
+        self._keepalive_task: Optional[asyncio.Task] = None
+        self._cmd_lock = asyncio.Lock()
         self.battery = -1
 
     async def __aenter__(self):
@@ -238,9 +240,33 @@ class RDBKGlasses:
             raise WrongProtocol("Serviço 0000fa00/ea01/ea02 não encontrado: não é família RD Glass")
         await self.client.start_notify(n, self._on_notify)
         self._conn_param_request = _request_fast_connection(self.client)
+        self._keepalive_task = asyncio.create_task(self._keepalive_loop())
         log.info("RD Glass conectado, MTU=%s", self.client.mtu_size)
 
+    async def _keepalive_loop(self):
+        """Sem tráfego, a conexão BLE "dorme" (intervalo de conexão volta a
+        ficar lento) entre um clique e o próximo — foi medido: um único ping
+        de "acordar" bem antes do BKTestCamera (em capture_live) não é
+        suficiente depois de alguns segundos realmente parado, e a 1ª
+        tentativa de foto continua truncando quase sempre nesse caso (só não
+        aparecia nos testes em loop rápido, que não dão tempo da conexão
+        "dormir" entre uma captura e outra). Mantém um ping bem leve
+        (bateria) rodando o tempo todo enquanto conectado, pra conexão nunca
+        ficar tempo demais sem tráfego."""
+        try:
+            while True:
+                await asyncio.sleep(4.0)
+                try:
+                    await self.send(RB.Cmd.BKGetBatteryInfo, wait=2.0)
+                except Exception:
+                    pass
+        except asyncio.CancelledError:
+            pass
+
     async def disconnect(self):
+        if self._keepalive_task is not None:
+            self._keepalive_task.cancel()
+            self._keepalive_task = None
         if self._conn_param_request is not None:
             try:
                 self._conn_param_request.close()
@@ -252,19 +278,26 @@ class RDBKGlasses:
 
     async def send(self, cmd: RB.Cmd, payload: bytes = b"", wait: float = 3.0) -> Optional[bytes]:
         """Send a command and wait for the matching response cmd (same id).
-        Returns the response payload, or None on timeout."""
-        fut = asyncio.get_event_loop().create_future()
-        self._waiters[int(cmd)] = fut
-        for frame in RB.build_frames(int(cmd), payload, self._seq):
-            self._seq = (self._seq + 1) % 256
-            await self.client.write_gatt_char(self._w, frame, response=True)
-        try:
-            return await asyncio.wait_for(fut, wait)
-        except asyncio.TimeoutError:
-            log.warning("sem resposta para cmd=%s em %.1fs", cmd, wait)
-            return None
-        finally:
-            self._waiters.pop(int(cmd), None)
+        Returns the response payload, or None on timeout.
+
+        Serializado com um lock: o dispositivo só conversa um comando por
+        vez, e _on_notify só remonta UMA resposta fragmentada por vez
+        (self._frag_cmd/self._frag_buf). Sem isso o ping de keepalive podia
+        disparar no meio da transferência grande do BKTestCamera e embaralhar
+        a remontagem — piorando o truncamento em vez de ajudar."""
+        async with self._cmd_lock:
+            fut = asyncio.get_event_loop().create_future()
+            self._waiters[int(cmd)] = fut
+            for frame in RB.build_frames(int(cmd), payload, self._seq):
+                self._seq = (self._seq + 1) % 256
+                await self.client.write_gatt_char(self._w, frame, response=True)
+            try:
+                return await asyncio.wait_for(fut, wait)
+            except asyncio.TimeoutError:
+                log.warning("sem resposta para cmd=%s em %.1fs", cmd, wait)
+                return None
+            finally:
+                self._waiters.pop(int(cmd), None)
 
     def _on_notify(self, _ch, data: bytearray):
         # BKTestCamera (foto ao vivo via BLE, ver RB.Cmd.BKTestCamera) chega
@@ -353,6 +386,7 @@ class RDBKGlasses:
         except Exception:
             pass
         for i in range(1, attempts + 1):
+            log.warning("BKTestCamera: disparando obturador real (tentativa %d/%d)", i, attempts)
             payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
             if not payload:
                 last_err = "BKTestCamera não respondeu"
