@@ -325,7 +325,7 @@ class RDBKGlasses:
     async def get_media_trigger(self) -> Optional[bytes]:
         return await self.send(RB.Cmd.BKGetMediaTrigger)
 
-    async def capture_live(self, timeout: float = 15.0, attempts: int = 3) -> tuple[Optional[bytes], dict]:
+    async def capture_live(self, timeout: float = 15.0, attempts: int = 2) -> tuple[Optional[bytes], dict]:
         """Dispara BKTestCamera: tira uma foto AO VIVO e a recebe inteira por
         BLE, sem botão físico e sem a troca de Wi-Fi/FTP. Não documentado
         pelo app oficial como "tirar foto" — foi achado testando o comando
