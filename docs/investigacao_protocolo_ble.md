@@ -573,10 +573,19 @@ antes.
 - A resolução vista (800×600) pode não ser a máxima da câmera — não testei
   variar algum parâmetro de tamanho (não há nenhum campo de tamanho no
   comando, ele não recebe payload).
-- Em condições reais, às vezes o JPEG chega truncado (menos bytes que o
-  campo de tamanho declarado) — `glasses.py` loga um aviso quando isso
-  acontece; ainda não investiguei a causa (perda de notificação BLE?
-  MTU?).
+- **JPEG truncado — causa achada e corrigida (2026-12-10):** o MTU já está
+  no máximo possível (517, confirmado com `client.mtu_size`), então não é
+  isso. A causa real: a conexão BLE "dorme" (intervalo de conexão lento)
+  quando fica um tempo sem tráfego; a primeira rajada grande de notificações
+  (a foto) chega rápido demais pro rádio ainda devagar, perdendo os últimos
+  1-2 fragmentos quase sempre. `capture_live()` agora manda um comando
+  leve (`BKGetBatteryInfo`) logo antes do `BKTestCamera`, só pra "acordar"
+  a conexão sem gastar um obturador real — testado com 5 capturas reais
+  seguidas, todas completas já na 1ª tentativa (nenhum "JPEG incompleto" no
+  log). Sem esse aquecimento, o retry-por-tentativa (ver 10.4) frequentemente
+  precisava de uma 2ª tentativa real — ou seja, **tirava uma segunda foto de
+  verdade**, não um reenvio dos mesmos dados; por isso o usuário via "duas
+  fotos, só a segunda processada".
 - Não testei o comportamento com o app oficial do celular aberto ao mesmo
   tempo (os óculos só aceitam 1 conexão BLE; é esperado que conflite, mas
   não confirmado para este comando especificamente).

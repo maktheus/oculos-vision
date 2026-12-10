@@ -307,9 +307,20 @@ class RDBKGlasses:
         como imagem cortada/corrompida. Antes isso era devolvido como se fosse
         sucesso; agora tenta de novo (o comando aceita ser chamado em sequência)
         e só desiste depois de `attempts` tentativas, devolvendo erro para o
-        chamador cair no fallback Wi-Fi/FTP em vez de analisar foto quebrada."""
+        chamador cair no fallback Wi-Fi/FTP em vez de analisar foto quebrada.
+
+        Hipótese testada: a 1ª tentativa trunca quase sempre (praticamente
+        toda vez — cada tentativa extra é um OBTURADOR REAL de novo, não um
+        reenvio), e a 2ª costuma vir completa. Isso bate com a conexão BLE
+        estar "dormindo" (intervalo de conexão lento) e só acelerar depois do
+        primeiro tráfego grande. Manda um comando bem leve (bateria) antes do
+        comando pesado pra "acordar" a conexão sem gastar um obturador real."""
         t0 = time.perf_counter()
         last_err = "sem resposta"
+        try:
+            await self.send(RB.Cmd.BKGetBatteryInfo, wait=3.0)
+        except Exception:
+            pass
         for i in range(1, attempts + 1):
             payload = await self.send(RB.Cmd.BKTestCamera, wait=timeout)
             if not payload:
