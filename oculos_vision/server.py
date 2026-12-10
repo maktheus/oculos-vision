@@ -33,12 +33,6 @@ ROOT = Path(__file__).resolve().parent.parent
 # Defaults chosen by the evaluation (see EVAL.md)
 DEFAULT_PRE = PreCfg(denoise="bilateral")   # -29% count error on held-out Penn-Fudan thumbnails
 DEFAULT_CONF = 0.25
-# EVAL.md testou 0.10 e não generalizou — mas isso foi medido só com o
-# thumbnail de ~128 px (256). A foto ao vivo via BKTestCamera é 800×600
-# (modelo 640): nesse tamanho uma pessoa de perfil/cortada na borda pode
-# ficar abaixo de 0.25 e nunca ser falada. Limiar menor só para imagens
-# grandes, sem mexer no padrão avaliado para o thumbnail.
-DEFAULT_CONF_FULLRES = 0.15
 DEFAULT_TTA = False
 DEFAULT_IMGSZ = 256                          # best for ~128 px BLE thumbnails
 
@@ -171,9 +165,8 @@ class State:
         use_pre = opts.get("pre", True)
         pre = DEFAULT_PRE if use_pre else PreCfg()
         tta = opts.get("tta", DEFAULT_TTA)
+        conf = float(opts.get("conf", DEFAULT_CONF))
         h, w = img.shape[:2]
-        default_conf = DEFAULT_CONF_FULLRES if max(h, w) > 320 else DEFAULT_CONF
-        conf = float(opts.get("conf", default_conf))
         mode = opts.get("mode", self.mode)
 
         pc = PeopleCounter(self.detector, pre, imgsz=imgsz_for(img), tta=tta, conf=conf)
@@ -410,14 +403,11 @@ def make_app(mock=False):
     return app
 
 
-def serve(port=8765, mock=False, open_browser=True, host="127.0.0.1"):
+def serve(port=8765, mock=False, open_browser=True):
     app = make_app(mock)
     url = f"http://127.0.0.1:{port}/"
     print(f"Interface em {url}  ({'modo simulado' if mock else 'BLE real'})  Ctrl+C para sair")
-    if host not in ("127.0.0.1", "localhost"):
-        print(f"Também acessível na rede em http://<IP deste PC>:{port}/ "
-              f"(host={host!r}) — sem HTTPS, use só na sua Wi-Fi de confiança.")
     if open_browser:
         asyncio.get_event_loop_policy()  # noqa
         webbrowser.open(url)
-    web.run_app(app, host=host, port=port, print=None)
+    web.run_app(app, host="127.0.0.1", port=port, print=None)

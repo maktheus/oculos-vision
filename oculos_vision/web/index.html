@@ -124,7 +124,6 @@
       <label class="sw"><span>Confiança mínima <b id="confVal">0.25</b><small>menor = conta mais, erra mais</small></span><input type="range" id="optConf" min="0.10" max="0.60" step="0.05" value="0.25"></label>
       <label class="sw"><span>Comparar sem pré-processamento<small>mostra a contagem baseline ao lado</small></span><input type="checkbox" id="optCmp" checked></label>
       <label class="sw"><span>Falar o resultado<small>voz pt-BR no PC (sai nos óculos se pareados como fone)</small></span><input type="checkbox" id="optSpeak" checked></label>
-      <label class="sw"><span>Testar voz<small>fala uma frase curta na hora, sem precisar capturar (clique real = mais confiável)</small></span><button id="btnTestVoice">🔊 Testar</button></label>
       <label class="sw"><span>Upload como thumbnail BLE<small>reduz a imagem enviada para 128 px / JPEG 30</small></span><input type="checkbox" id="optSim"></label>
     </section>
 
@@ -174,16 +173,8 @@ async function api(path, body, isForm){
   return d;
 }
 function msg(el, text, kind='err'){ const m=$(el); if(!text){m.className='msg';m.textContent='';return;} m.className='msg '+kind; m.textContent=text; }
-function opts(){
-  const o = {pre:$('#optPre').checked, tta:$('#optTta').checked,
-    mode:$('#optMode').value, compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked};
-  // Só manda "conf" se o usuário mexeu no slider: sem isso, o servidor sempre
-  // recebia 0.25 (valor inicial do slider), nunca decidia sozinho um limiar
-  // menor para foto cheia (ver DEFAULT_CONF_FULLRES em server.py) — motivo de
-  // uma pessoa de perfil/cortada na borda não ser contada nem falada.
-  if(state.confTouched) o.conf = parseFloat($('#optConf').value);
-  return o;
-}
+function opts(){ return {pre:$('#optPre').checked, tta:$('#optTta').checked, conf:parseFloat($('#optConf').value),
+  mode:$('#optMode').value, compare:$('#optCmp').checked, simulate_ble:$('#optSim').checked}; }
 
 function setConn(dev){
   state.connected = !!dev;
@@ -197,7 +188,7 @@ function setConn(dev){
   if(!dev) stopAuto();
 }
 
-$('#optConf').oninput = e => { state.confTouched = true; $('#confVal').textContent = parseFloat(e.target.value).toFixed(2); };
+$('#optConf').oninput = e => $('#confVal').textContent = parseFloat(e.target.value).toFixed(2);
 
 function setModeButtons(mode){ state.mode = mode; $('#optMode').value = mode; }
 $('#optMode').onchange = e => api('/api/mode', {mode: e.target.value}).catch(()=>{});
@@ -232,27 +223,9 @@ $('#btnDisc').onclick = async () => { await api('/api/disconnect', {}); setConn(
 $('#btnBeep').onclick = async () => { try{ await api('/api/beep', {}); }catch(e){ msg('#devMsg', e.message); } };
 $('#btnBatt').onclick = async () => { try{ const d=await api('/api/battery', {}); $('#battText').textContent=d.battery+'%'; }catch(e){ msg('#devMsg', e.message); } };
 
-function speakPT(texto, rate){
-  if(!('speechSynthesis' in window)) return;
-  const synth = speechSynthesis;
-  synth.cancel();
-  // Bug conhecido do Chrome/Windows: speak() logo após cancel() pode sair
-  // mudo ou cortar o início (o motor SAPI ainda não "acordou"). Um pequeno
-  // atraso real resolve melhor que o truque de pause()+resume() — esse
-  // truque, batido muitas vezes seguidas (testes automáticos, modo
-  // automático), pode deixar a fila de fala "emperrada": os eventos
-  // onstart/onend continuam disparando normalmente mas nenhum áudio sai.
-  setTimeout(() => {
-    const u = new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=rate||1.15;
-    synth.speak(u);
-  }, 80);
-}
 async function capture(){
   if(state.busy || !state.connected) return;
   state.busy=true; const b=$('#btnCap'); b.disabled=true; b.innerHTML='<span class="spin"></span> Capturando…'; msg('#capMsg');
-  // A foto em si leva ~2s (transferência BLE, não dá pra acelerar por software:
-  // o MTU já está no máximo). Fala "capturando" na hora para não parecer travado.
-  if(!state.auto && $('#optSpeak').checked) speakPT('Capturando.', 1.2);
   try{
     const r = await api('/api/capture', opts());
     if(r.skip){ msg('#capMsg', state.auto ? '' : r.hint); }   // mesma foto: silencioso no modo automático
@@ -262,7 +235,6 @@ async function capture(){
   state.busy=false; b.disabled=!state.connected; b.textContent='📷 Capturar';
 }
 $('#btnCap').onclick = capture;
-$('#btnTestVoice').onclick = () => speakPT('Teste de voz, um, dois, três.', 1.15);
 document.addEventListener('keydown', e => { if(e.code==='Space' && e.target.tagName!=='INPUT'){ e.preventDefault(); capture(); } });
 
 async function upload(file){
@@ -332,9 +304,9 @@ function render(r){
         <div class="timings">${tim}</div>
       </div>
     </div>`;
-  if($('#optSpeak').checked){
+  if($('#optSpeak').checked && 'speechSynthesis' in window){
     const texto = r.sentence + (r.others_sentence ? ' ' + r.others_sentence : '');
-    speakPT(texto, 1.15);
+    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(texto); u.lang='pt-BR'; u.rate=1.15; speechSynthesis.speak(u);
   }
   loadHist();
 }

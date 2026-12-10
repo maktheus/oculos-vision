@@ -573,19 +573,10 @@ antes.
 - A resolução vista (800×600) pode não ser a máxima da câmera — não testei
   variar algum parâmetro de tamanho (não há nenhum campo de tamanho no
   comando, ele não recebe payload).
-- **JPEG truncado — causa achada e corrigida (2026-12-10):** o MTU já está
-  no máximo possível (517, confirmado com `client.mtu_size`), então não é
-  isso. A causa real: a conexão BLE "dorme" (intervalo de conexão lento)
-  quando fica um tempo sem tráfego; a primeira rajada grande de notificações
-  (a foto) chega rápido demais pro rádio ainda devagar, perdendo os últimos
-  1-2 fragmentos quase sempre. `capture_live()` agora manda um comando
-  leve (`BKGetBatteryInfo`) logo antes do `BKTestCamera`, só pra "acordar"
-  a conexão sem gastar um obturador real — testado com 5 capturas reais
-  seguidas, todas completas já na 1ª tentativa (nenhum "JPEG incompleto" no
-  log). Sem esse aquecimento, o retry-por-tentativa (ver 10.4) frequentemente
-  precisava de uma 2ª tentativa real — ou seja, **tirava uma segunda foto de
-  verdade**, não um reenvio dos mesmos dados; por isso o usuário via "duas
-  fotos, só a segunda processada".
+- Em condições reais, às vezes o JPEG chega truncado (menos bytes que o
+  campo de tamanho declarado) — `glasses.py` loga um aviso quando isso
+  acontece; ainda não investiguei a causa (perda de notificação BLE?
+  MTU?).
 - Não testei o comportamento com o app oficial do celular aberto ao mesmo
   tempo (os óculos só aceitam 1 conexão BLE; é esperado que conflite, mas
   não confirmado para este comando especificamente).
@@ -593,70 +584,6 @@ antes.
   nenhum do SDK decompilado, é possível que o firmware não tenha sido
   pensado para ser chamado assim repetidamente (ex. em modo automático a
   cada poucos segundos) — sem dados de uso prolongado ainda.
-
-## 11. Latência: até onde dá pra acelerar a captura ao vivo (2026-12-10)
-
-Objetivo: o `shutter_ms` da captura ao vivo (seção 10) ficava em ~2-3s; o
-usuário queria chegar a ~1s. Investigação do que é realmente ajustável
-pelo lado do PC/Windows, via a API pública (`bleak` + WinRT por baixo no
-Windows), sem mexer no firmware dos óculos.
-
-### 11.1 O que já estava no teto
-
-- **MTU: 517 bytes** (o máximo do BLE 4.2+), confirmado com `client.mtu_size`.
-  Não há mais o que ganhar comprimindo menos pacotes.
-- **PHY: 2M** nos dois sentidos (TX e RX), confirmado com
-  `BluetoothLEDevice.get_connection_phy()`. O PHY 2M dobra a taxa sobre o
-  ar em relação ao 1M "clássico" — já estava ativo por padrão, sem
-  intervenção nossa.
-
-### 11.2 Intervalo de conexão: dava pra pedir, mas já estava no mínimo do Windows
-
-No Windows 11 (build ≥ 22000) existe
-`BluetoothLEDevice.RequestPreferredConnectionParameters()`, que aceita um
-dos 3 presets fixos da WinRT (não dá pra pedir um valor custom — a classe
-`BluetoothLEPreferredConnectionParameters` não tem construtor público):
-
-| preset | intervalo | uso típico |
-|---|---|---|
-| `throughput_optimized` | 12 unidades = **15 ms** | nosso caso |
-| `balanced` | 24-48 unidades = 30-60 ms | |
-| `power_optimized` | 72-144 unidades = 90-180 ms | |
-
-Medido com `BluetoothLEDevice.get_connection_parameters()`: o intervalo já
-vinha negociado em **15ms por padrão** com estes óculos — ou seja, pedir
-`throughput_optimized` não muda o intervalo (já era o mínimo disponível
-via essa API pública; o spec do BLE permite até 7,5ms, mas não há forma
-suportada de pedir isso pelo Windows). Mesmo assim, pedir explicitamente
-**reduziu o tempo de captura de ~2,4-3,9s para ~1,9-2,2s** de forma
-consistente (5/5 testes) — provavelmente por apertar o supervision
-timeout (caiu de 9600ms para 2000ms no preset), o que muda como o
-Windows reage a qualquer hiccup da conexão durante a transferência.
-
-Implementado em `glasses.py:_request_fast_connection()`, chamado no
-`connect()`; acessa o `BluetoothLEDevice` interno do bleak via
-`client._backend._requester` (não é API pública do bleak, mas é a única
-forma de chegar nesse recurso do Windows por ora — sem equivalente
-documentado no bleak em dez/2026). Só funciona no backend WinRT
-(Windows); em outro SO vira no-op seguro (captura qualquer exceção).
-
-### 11.3 Teto real, sem mexer no firmware
-
-Com MTU, PHY e intervalo de conexão todos no limite que a API pública do
-Windows permite, o que resta (quantos pacotes a BLE manda por intervalo de
-conexão — "packets per connection event") é decidido pelo **controller
-Bluetooth do PC + firmware dos óculos**, não exposto em nenhuma API do
-Windows/bleak. Nos ~50KB de uma foto, a ~15ms por fragmento grande, dá a
-conta: se só 1 pacote por intervalo, 100 fragmentos × 15ms ≈ 1,5s — bate
-com o que se mede. Pra chegar a 1s real precisaria ou um firmware que
-manda mais pacotes por intervalo, ou um intervalo de conexão mais curto
-que 15ms — nenhum dos dois ajustável daqui.
-
-**Conclusão prática:** ~1,9-2,2s é o piso alcançável puramente por
-software neste hardware. Compensação implementada no front-end: fala
-"Capturando." no instante do clique (ver `web/index.html`), pra não
-parecer travado, já que o tempo real não dá pra cortar mais sem mexer no
-firmware ou pedir um SDK oficial da RD Glass.
 
 ## Arquivos desta investigação
 
