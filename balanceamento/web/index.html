@@ -31,7 +31,21 @@ td:first-child,th:first-child{text-align:left}
 <h1>Gargalo e balanceamento de linha</h1>
 <div class="mut">Prova de conceito. Tempos reais do OpenPack (CC BY-NC-SA 4.0, uso não comercial) e problemas de referência SALBP (Scholl).</div>
 
-<p><a href="/animacao" style="color:var(--acc);font-weight:600">▶ Ver a animação 3D: como o genético e as formigas funcionam</a></p>
+<p><a href="/animacao" style="color:var(--acc);font-weight:600;font-size:17px">▶ Ver a animação 3D: como o genético e as formigas funcionam</a></p>
+
+<section>
+<h2>O que é isto</h2>
+<p>Como medir o tempo de cada ação para achar gargalos na produção. Foi feita uma revisão em 5 bases abertas (391 estudos triados), e esta prova de conceito analisa tempos, aponta o gargalo e divide o trabalho em postos.</p>
+<p>Caminho proposto: câmera por posto → início e fim de cada ação → tempo por ciclo → comparação com o takt → gargalo → rebalanceamento. A medição automática por câmera <b>ainda não foi implementada</b>.</p>
+<p><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/revisao_tempos_e_gargalos.md">Revisão</a> · <a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/apendice_estudos.md">lista dos estudos</a> · <a href="https://github.com/maktheus/oculos-vision/tree/main/balanceamento">código</a></p>
+<details><summary>Resultado: os quatro métodos contra o ótimo publicado (68 problemas SALBP-1)</summary>
+<table><tr><th>Método</th><th>Chegou ao ótimo</th><th>Tempo médio (no PC)</th></tr>
+<tr><td>Colônia de formigas</td><td>65/68 (96%)</td><td>0,13 s</td></tr>
+<tr><td>Exato (simples, com limite de memória)</td><td>60/68 (88%)</td><td>22 s</td></tr>
+<tr><td>Genético</td><td>59/68 (87%)</td><td>0,16 s</td></tr>
+<tr><td>Peso posicional</td><td>45/68 (66%)</td><td>&lt; 0,01 s</td></tr></table>
+<p class="mut">Uma execução desta implementação, sem ajuste de parâmetros. A revisão não inclui Scopus, Web of Science nem IEEE e se apoia em resumos.</p></details>
+</section>
 
 <section>
 <h2>1. Onde está o tempo (OpenPack: embalagem real)</h2>
@@ -56,6 +70,7 @@ td:first-child,th:first-child{text-align:left}
 
 <section>
 <h2>3. Conferir os métodos contra o ótimo publicado</h2>
+<p id="pedeZip" class="mut" hidden>Os problemas de Scholl não têm licença de redistribuição. Baixe o <a href="https://assembly-line-balancing.de/salbp/benchmark-data-sets-1993/">SALBP-data-sets.zip</a> e escolha o arquivo: <input id="zip" type="file" accept=".zip"></p>
 <label>Problema <select id="caso"></select></label><button id="btnSalbp">Resolver</button>
 <div id="salbp"></div>
 </section>
@@ -77,7 +92,18 @@ P2,33</textarea>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f1 = v => v == null ? '—' : v.toFixed(1);
+let motor, proximo = 0;
+const espera = {};
+function noNavegador(msg) {
+  if (!motor) {
+    motor = new Worker('worker.js');
+    motor.onmessage = ({data}) => { const [ok, falha] = espera[data.id]; delete espera[data.id]; data.ok ? ok(data.dados) : falha(new Error(data.erro)); };
+    motor.onerror = () => Object.values(espera).forEach(([, falha]) => falha(new Error('não foi possível carregar o Python no navegador')));
+  }
+  return new Promise((ok, falha) => { espera[++proximo] = [ok, falha]; motor.postMessage({id: proximo, ...msg}); });
+}
 async function api(url, body) {
+  if (window.ESTATICO) return noNavegador({url, corpo: body && JSON.stringify(body)});
   const r = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
   const j = await r.json();
   if (!r.ok) throw new Error(j.erro || r.status);
@@ -137,8 +163,17 @@ $('#btnMed').onclick = e => ocupado(e.target, '#medOut', async () => {
   const d = await api('/api/medicoes', {csv: $('#med').value, takt: +$('#mTakt').value});
   return `<p>Gargalo pelo P95: <b>${esc(d.linhas[0].posto)}</b></p>` + tabela(d.linhas, 'posto');
 });
-analisar(true);
-api('/api/salbp').then(d => d.casos.forEach(c => $('#caso').add(new Option(`${c.nome} · ciclo ${c.c} · ${c.tarefas} tarefas · ótimo ${c.otimo}`, `${c.nome}|${c.c}`))))
+const listarCasos = () => api('/api/salbp').then(d => { $('#caso').length = 0; $('#salbp').textContent = ''; d.casos.forEach(c => $('#caso').add(new Option(`${c.nome} · ciclo ${c.c} · ${c.tarefas} tarefas · ótimo ${c.otimo}`, `${c.nome}|${c.c}`))); })
   .catch(e => $('#salbp').textContent = e.message);
+if (window.ESTATICO) {
+  $('#kpi').textContent = 'carregando o Python no navegador (só na primeira vez)…';
+  $('#pedeZip').hidden = false;
+  $('#zip').onchange = async e => {
+    if (!e.target.files[0]) return;
+    await noNavegador({zip: await e.target.files[0].arrayBuffer()});
+    listarCasos();
+  };
+} else listarCasos();
+analisar(true);
 </script>
 </html>
