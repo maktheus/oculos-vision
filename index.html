@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempo por ação, gargalo e balanceamento de linha</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#161d2b;--mut:#5b6780;--line:#dfe3ec;--acc:#2f5fe0;--bad:#c4384c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b30;--ink:#eef2ff;--mut:#a5b0d0;--line:#27304d;--acc:#7ea2ff;--bad:#ff7387}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 64px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:0 0 8px} h2{font-size:20px;margin:36px 0 8px}
+a{color:var(--acc)} .mut{color:var(--mut)}
+.cta{display:inline-block;background:var(--acc);color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;margin:12px 0}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.b{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.b span:first-child{width:200px}
+.b i{height:14px;border-radius:4px;background:var(--acc);display:block}
+.b.r i{background:var(--bad)}
+</style>
+<main>
+<h1>Medir o tempo de cada ação para achar gargalos na produção</h1>
+<p class="mut">Revisão de literatura, prova de conceito e animação. Projeto oculos-vision.</p>
+<a class="cta" href="animacao.html">▶ Ver a animação 3D: como o genético e as formigas funcionam</a>
+
+<h2>O que foi feito</h2>
+<ol>
+<li><b>Revisão sistematizada</b> em 5 bases abertas sobre MTM-1, takt time, balanceamento de linha, Cp/Cpk, algoritmo genético e colônia de formigas: 3.782 registros, 2.662 únicos, 391 após triagem.</li>
+<li><b>Dados públicos:</b> OpenPack (embalagem real com operações anotadas no tempo) e os problemas de referência SALBP de Scholl.</li>
+<li><b>Prova de conceito</b> com back-end e front-end: análise de tempos e gargalo, quatro métodos de balanceamento e validação contra ótimos publicados.</li>
+<li><b>Animação 3D</b> explicando o balanceamento.</li>
+</ol>
+
+<h2>Como resolver o problema</h2>
+<p>Câmera fixa por posto → início e fim de cada ação → tempo por ciclo (média, P95, Cpu) → comparação com o takt → gargalo → rebalanceamento → medir de novo.</p>
+<p>O genético e as formigas decidem <b>quem faz o quê</b>. Não medem tempo: com tempo errado, a divisão sai errada. A medição automática por câmera é o próximo passo e <b>ainda não foi implementada</b>.</p>
+
+<h2>Resultado 1: onde está o tempo (OpenPack)</h2>
+<p>2.038 caixas de 21 operadores. Tempo por caixa: mediana de 89 s, P95 de 150 s. Barras: P95 por operação, em segundos; em vermelho, acima de um takt ilustrativo de 20 s.</p>
+<div id="barras"></div>
+<p class="mut">No OpenPack cada pessoa faz a embalagem inteira, então não é uma linha com vários postos.</p>
+
+<h2>Resultado 2: os métodos contra o ótimo publicado</h2>
+<p>68 problemas SALBP-1 com até 45 tarefas.</p>
+<div class="tab"><table>
+<tr><th>Método</th><th>Chegou ao ótimo</th><th>Tempo médio</th></tr>
+<tr><td>Colônia de formigas</td><td>65/68 (96%)</td><td>0,13 s</td></tr>
+<tr><td>Exato (simples, com limite de memória)</td><td>60/68 (88%)</td><td>22 s</td></tr>
+<tr><td>Genético</td><td>59/68 (87%)</td><td>0,16 s</td></tr>
+<tr><td>Peso posicional (RPW)</td><td>45/68 (66%)</td><td>&lt; 0,01 s</td></tr>
+</table></div>
+<p class="mut">Vale para esta implementação, com uma execução e sem ajuste de parâmetros. Não mostra que um algoritmo seja melhor que o outro em geral.</p>
+
+<h2>Limites</h2>
+<ul>
+<li>Revisão sem Scopus, Web of Science e IEEE Xplore; um único revisor (IA); síntese pelos resumos dos principais estudos; sem avaliação de viés.</li>
+<li>A precedência entre as operações do OpenPack foi deduzida da ordem observada.</li>
+<li>Usar Cp/Cpk em tempo de ciclo é uma proposta, ainda a validar.</li>
+</ul>
+
+<h2>Material completo</h2>
+<ul>
+<li><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/revisao_tempos_e_gargalos.md">Revisão de literatura</a> e <a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/apendice_estudos.md">lista dos 391 estudos</a></li>
+<li><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/dados_e_poc.md">Dados usados e como rodar</a></li>
+<li><a href="https://github.com/maktheus/oculos-vision/tree/main/balanceamento">Código da prova de conceito</a></li>
+</ul>
+<p class="mut">Tempos agregados a partir do <a href="https://zenodo.org/records/11059235">OpenPack Dataset</a> (CC BY-NC-SA 4.0, uso não comercial). Problemas de referência: <a href="https://assembly-line-balancing.de/salbp/">SALBP, Scholl</a>.</p>
+</main>
+<script>
+[['Reposicionar etiqueta do item',34.3],['Montar caixa',25.9],['Ler etiqueta',20.7],['Colocar itens',20.3],['Separar itens',17.5],['Fechar caixa',15.7],['Preencher pedido',14.3],['Colar etiqueta de envio',10.3],['Colocar na mesa de trás',7.5],['Colar etiqueta da caixa',7.0]]
+.forEach(([n,v])=>document.querySelector('#barras').insertAdjacentHTML('beforeend',`<div class="b ${v>20?'r':''}"><span>${n}</span><i style="width:${v*1.2}%"></i><span>${String(v).replace('.',',')}</span></div>`));
+</script>
+</html>
