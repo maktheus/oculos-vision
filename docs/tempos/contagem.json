@@ -1,0 +1,13 @@
+{
+ "recuperados": 3782,
+ "unicos": 2662,
+ "triagem_auto": 1232,
+ "por_tema": {
+  "Q1_MTM": 182,
+  "Q2_medicao_auto": 121,
+  "Q3_takt_gargalo": 480,
+  "Q4_genetico": 302,
+  "Q5_formigas": 43,
+  "Q6_cp_cpk_cpm": 104
+ }
+}

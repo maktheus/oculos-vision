@@ -1,0 +1,31 @@
+﻿base,tema,string,total,recuperados
+OpenAlex,Q1_MTM,"(""methods-time measurement"" OR ""MTM-1"" OR ""predetermined motion time"")",264,200
+SemanticScholar,Q1_MTM,"(""methods-time measurement"" | ""MTM-1"" | ""predetermined motion time"")",192,192
+Crossref,Q1_MTM,methods-time measurement MTM predetermined motion time system,4354313,100
+DOAJ,Q1_MTM,"(""methods-time measurement"" OR ""MTM-1"" OR ""predetermined motion time"")",29,29
+EuropePMC,Q1_MTM,"(""methods-time measurement"" OR ""MTM-1"" OR ""predetermined motion time"")",240,200
+OpenAlex,Q2_medicao_auto,"(""cycle time"" OR ""time study"" OR ""work measurement"") AND (""computer vision"" OR wearable OR ""deep learning"" OR egocentric) AND (assembly OR manufacturing)",172,172
+SemanticScholar,Q2_medicao_auto,"(""cycle time"" | ""time study"" | ""work measurement"") + (""computer vision"" | wearable | ""deep learning"" | egocentric) + (assembly | manufacturing)",113,113
+Crossref,Q2_medicao_auto,automatic cycle time measurement assembly computer vision wearable action recognition,287289,100
+DOAJ,Q2_medicao_auto,"(""cycle time"" OR ""time study"" OR ""work measurement"") AND (""computer vision"" OR wearable OR ""deep learning"" OR egocentric) AND (assembly OR manufacturing)",19,19
+EuropePMC,Q2_medicao_auto,"(""cycle time"" OR ""time study"" OR ""work measurement"") AND (""computer vision"" OR wearable OR ""deep learning"" OR egocentric) AND (assembly OR manufacturing)",765,200
+OpenAlex,Q3_takt_gargalo,"(""takt time"" OR ""bottleneck detection"" OR ""bottleneck identification"") AND (manufacturing OR ""production line"" OR assembly)",792,200
+SemanticScholar,Q3_takt_gargalo,"(""takt time"" | ""bottleneck detection"" | ""bottleneck identification"") + (manufacturing | ""production line"" | assembly)",545,545
+Crossref,Q3_takt_gargalo,takt time bottleneck detection production line,3019179,100
+DOAJ,Q3_takt_gargalo,"(""takt time"" OR ""bottleneck detection"" OR ""bottleneck identification"") AND (manufacturing OR ""production line"" OR assembly)",75,50
+EuropePMC,Q3_takt_gargalo,"(""takt time"" OR ""bottleneck detection"" OR ""bottleneck identification"") AND (manufacturing OR ""production line"" OR assembly)",157,157
+OpenAlex,Q4_genetico,"""genetic algorithm"" AND ""line balancing""",399,200
+SemanticScholar,Q4_genetico,"""genetic algorithm"" + ""line balancing""",333,333
+Crossref,Q4_genetico,genetic algorithm assembly line balancing,1233666,100
+DOAJ,Q4_genetico,"""genetic algorithm"" AND ""line balancing""",32,32
+EuropePMC,Q4_genetico,"""genetic algorithm"" AND ""line balancing""",43,43
+OpenAlex,Q5_formigas,"""ant colony"" AND ""line balancing""",69,69
+SemanticScholar,Q5_formigas,"""ant colony"" + ""line balancing""",61,61
+Crossref,Q5_formigas,ant colony optimization assembly line balancing,1208799,100
+DOAJ,Q5_formigas,"""ant colony"" AND ""line balancing""",6,6
+EuropePMC,Q5_formigas,"""ant colony"" AND ""line balancing""",25,25
+OpenAlex,Q6_cp_cpk_cpm,"(""process capability"" OR ""Cpk"" OR ""critical path method"") AND (""cycle time"" OR ""line balancing"" OR ""production line"")",127,127
+SemanticScholar,Q6_cp_cpk_cpm,"(""process capability"" | ""Cpk"" | ""critical path method"") + (""cycle time"" | ""line balancing"" | ""production line"")",96,96
+Crossref,Q6_cp_cpk_cpm,process capability Cp Cpk cycle time production line,2950968,100
+DOAJ,Q6_cp_cpk_cpm,"(""process capability"" OR ""Cpk"" OR ""critical path method"") AND (""cycle time"" OR ""line balancing"" OR ""production line"")",11,11
+EuropePMC,Q6_cp_cpk_cpm,"(""process capability"" OR ""Cpk"" OR ""critical path method"") AND (""cycle time"" OR ""line balancing"" OR ""production line"")",120,120

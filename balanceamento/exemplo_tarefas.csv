@@ -1,0 +1,14 @@
+﻿id,nome,tempo_s,precede
+A,pegar base,6,
+B,posicionar base,9,A
+C,pegar placa,5,
+D,encaixar placa,14,B C
+E,parafusar 1,11,D
+F,parafusar 2,11,D
+G,conectar cabo,17,D
+H,passar cabo,8,G
+I,fechar tampa,12,E F H
+J,parafusar tampa,19,I
+K,etiquetar,7,J
+L,testar,23,J
+M,embalar,15,K L

@@ -61,3 +61,9 @@ eval/            scripts de avaliação + resultados
 - Os pesos YOLO11 são da Ultralytics, sob licença **AGPL-3.0**.
 - **Captura ao vivo (RD Glass):** achamos que `BKTestCamera` (comando catalogado como "só diagnóstico") na verdade tira uma foto real e a devolve pela BLE, sem botão físico e sem o Wi-Fi/FTP — ~2-3 s, contra ~4-5 s do caminho antigo. Usado automaticamente, com o Wi-Fi/FTP como rede de segurança. Detalhes em [`docs/investigacao_protocolo_ble.md`](docs/investigacao_protocolo_ble.md#10-bktestcamera-é-foto-ao-vivo-via-ble--não-é-só-diagnóstico-2026-12-10).
 - A fala do resultado (`speechSynthesis`) sai no dispositivo de áudio padrão do Windows — para sair nos óculos, pareie-os com perfil de áudio completo (A2DP/"fone de ouvido", não só Hands-Free) e selecione-os como saída padrão em Configurações → Som.
+
+## Tempo por ação, gargalo e balanceamento de linha
+
+Site com animação 3D e resultados: https://maktheus.github.io/oculos-vision/
+
+Revisão e dados em [docs/tempos](docs/tempos/dados_e_poc.md); código em [balanceamento](balanceamento).

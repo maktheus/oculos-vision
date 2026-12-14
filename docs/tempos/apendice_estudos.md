@@ -1,0 +1,412 @@
+# Estudos triados (391)
+
+Triagem por regras, um revisor. Podem restar irrelevantes.
+
+## Q1_MTM (61)
+
+- 2026. Integrating QN-MHP With MTM-1: A Computational Architecture for Human Performance Prediction in Industrial Tasks https://doi.org/10.1177/10711813261475228
+- 2026. Análisis del Tiempo Predeterminado del corte de papa cruda de una empresa de botanas: MTM-1 y AST https://doi.org/10.33386/593dp.2026.2.3805
+- 2026. IMPLEMENTASI PRINSIP EKONOMI GERAKAN UNTUK MENINGKATKAN EFISIENSI PRODUKSI PADA STASIUN PACKING XS 1/5/6 MENGGUNAKAN PERHITUNGAN METHOD TIME MEASUREMENT (MTM) PADA PT. XYZ (sem DOI)
+- 2026. On the use of large language models for methods-time measurement https://doi.org/10.1080/00207543.2026.2709045
+- 2026. Integrating energy expenditure into MTM-UAS: the Motion Energy Measurement (MEM) system for ergonomic assessment in assembly lines https://doi.org/10.1080/00140139.2025.2607591
+- 2026. Work measurement analysis: A survey of literature https://doi.org/10.1063/5.0322068
+- 2025. APLICAÇÃO DA FERRAMENTA METHODS-TIME-MEASUREMENT (MTMT-1) PARA BALANCEAMENTO DE UMA LINHA DE MOTORES: UM ESTUDO DE CASO https://doi.org/10.14488/enegep2025_tn_st_424_2076_50557
+- 2025. Modern Time Study Methods for Assembly Line Optimization Emphasizing MTM https://doi.org/10.56726/irjmets81264
+- 2025. Comparison of MTM-1 and WorkFactor methods for the example of piece-work assembly (sem DOI)
+- 2025. Industry 4.0 Technologies for MTM-1 Analysis Improvement for the Automotive Industry https://doi.org/10.3390/engproc2025104034
+- 2025. Improving time estimation accuracy in manufacturing systems: experimental assessment of MOST predetermined motion time system using laboratory data and Fitts' law https://doi.org/10.1007/s00170-025-15791-6
+- 2025. Optimal driving strategies for a fleet of trains subject to total energy consumption constraints on predetermined time intervals https://doi.org/10.36227/techrxiv.173888079.90848009/v1
+- 2025. Incorporating Time and Motion Analysis into Modular Arrangement of Predetermined Time Standard https://doi.org/10.4028/p-tojl9e
+- 2024. Using the Methods-Time Measurement Calculator to Determine the Time Norms for Technological Sewing Operations in the Clothing Industry https://doi.org/10.3390/pr12081763
+- 2024. Use of MTM, RAV and ZAK Methods in Determining Working Methods and Time Norms in Technological Operations of Sewing Clothes https://doi.org/10.3390/pr12040740
+- 2024. Evaluating the Accuracy of the MOST Predetermined Motion Time System through Lab Experiments. https://doi.org/10.54941/ahfe1005157
+- 2024. Optimizing work movements to reduce injury risk: Application development with Methods-Time Measurement and WebQual analysis https://doi.org/10.31315/opsi.v17i2.13478
+- 2024. Using the MTM calculator to determine the time norms for technological operations https://doi.org/10.21203/rs.3.rs-3878483/v1
+- 2023. Assembly Line Optimization Using MTM Time Standard and Simulation Modeling—A Case Study https://doi.org/10.3390/app13106265
+- 2023. A Comparison of Two Approaches to Support Methods Time Measurement in an Automotive Factory https://doi.org/10.1145/3564746.3587008
+- 2022. Optimisation of Manufacturing Processes with the Help of Work Measurement Techniques (MOST) - A Case Study (sem DOI)
+- 2022. AUTOMATION OF AN ASSEMBLY SYSTEM USING A ROBOTIC ARM WITH PREDETERMINED TIME METHOD https://doi.org/10.6036/mn10409
+- 2022. Automatic MTM-Transcription in Virtual Reality Using the Digital Twin of a Workplace https://doi.org/10.21203/rs.3.rs-2110194/v1
+- 2022. Application of methods-time measurement as a tool to improve productivity in a beauty salon https://doi.org/10.5935/jetia.v8i35.817
+- 2022. Analisis Kapasitas Produksi Dengan Metode MTM-1 Dan Alat Bantu Promodel Dalam Pembuatan SOP Perbaikan (Studi Kasus: PT. Karya Utama Pratiwi) https://doi.org/10.25170/metris.v22i02.2626
+- 2022. Application of predetermined motion and time system in sewing automat to enhance the productivity and operator utilisation https://doi.org/10.1108/rjta-08-2022-0092
+- 2022. Image Based Classification of Methods-Time Measurement Operations in Assembly Using Recurrent Neuronal Networks https://doi.org/10.1007/978-3-031-16281-7_6
+- 2022. A Methods-Time-Measurement based Approach to enable Action Recognition for Multi-Variant Assembly in Human-Robot Collaboration https://doi.org/10.1016/j.procir.2022.02.184
+- 2021. Usulan Perbaikan Metode Kerja pada Stasiun Kerja Penjahitan CV. X dengan Menggunakan Methods Time Measurement (MTM) https://doi.org/10.29313/bcsies.v1i1.7
+- 2021. Measurement Of Standard Time Work Wiht The Predetermined Motion Time System Method at The Production Depatement in PT. PIJ Sidoarjo (sem DOI)
+- 2021. Usulan Perbaikan Metode Kerja pada Stasiun Kerja Penjahitan CV. Cleoriki dengan Menggunakan Methods Time Measurement (MTM) https://doi.org/10.29313/ti.v0i0.31158
+- 2021. PERBAIKAN SISTEM KERJA PADA DIVISI PACKING PRODUK RACK TROLLEY DENGAN METHOD TIME MEASUREMENT (MTM) https://doi.org/10.51804/jiso.v4i2.96-101
+- 2021. Hand Gesture Recognition of Methods-Time Measurement-1 Motions in Manual Assembly Tasks Using Graph Convolutional Networks https://doi.org/10.1080/08839514.2021.2014191
+- 2021. A VR-based approach in conducting MTM for manual workplaces https://doi.org/10.1007/s00170-021-07260-7
+- 2020. Determination of Working Methods and Normal Times of Technological Sewing Operation using MTM System https://doi.org/10.14502/tekstilec2020.63.203-215
+- 2020. COMBINED APPLICATION PROPOSAL OF VALUE STREAM MAPPING (VSM) AND METHODS TIME MEASUREMENT UNIVERSAL ANALYSIS SYSTEM (MTM-UAS) METHODS IN TEXTILE INDUSTRY https://doi.org/10.46465/endustrimuhendisligi.728061
+- 2020. Automating the process of method-time-measurement https://doi.org/10.1108/ijppm-08-2019-0404
+- 2020. Usulan Perbaikan Metode Kerja di Home Industry Kaos Kaki Berdasarkan Studi Gerakan Menggunakan Method Time Measurement https://doi.org/10.29313/ti.v0i0.19801
+- 2019. Empirical validation of the time accuracy of the novel process language Human Work Design (MTM-HWD®) https://doi.org/10.1080/21693277.2019.1621785
+- 2019. Measurement of Standard Time Work with the Predetermined Motion Time System Method at the Production Department in PT.PIJ Sidoarjo https://doi.org/10.5281/zenodo.3334516
+- 2019. Towards Method Time Measurement Identification Using Virtual Reality and Gesture Recognition https://doi.org/10.1109/aivr46125.2019.00040
+- 2019. Analysis of the Influence of Standard Time Variability on the Reliability of the Simulation of Assembly Operations in Manufacturing Systems https://doi.org/10.1177/0018720819829596
+- 2019. PERANCANGAN ALAT PEMOTONG KERIPIK KARI PAGODA UNTUK MENGURANGI WAKTU KERJA DENGAN PENDEKATAN METHOD TIME MEASUREMENT MTM DAN ANTROPOMETRI ( Studi kasus di UKM SNACK GEDEKU ) (sem DOI)
+- 2018. Analisis Gerakan Pekerja dengan Methods Time Measurement guna Mengurangi Gerakan Tidak Efektif pada Line Portable Spot Welding (Studi Kasus: PT. Summit Adyawinsa Indonesia) (sem DOI)
+- 2018. The Comparison of the Chronometric Method with the MTM ( Method ’ s Time Measurement ) Method for an Operation in the Productıon of Bathrobe (sem DOI)
+- 2018. Bornoz Üretiminde Bir Operasyon İçin MTM Metodu (Metot Zamanlarının Ölçümü) İle Kronometre Yönteminin Karşılaştırılması https://doi.org/10.31590/ejosat.443967
+- 2018. Definiranje standardnih sklopova pokreta tehnološkog zahvata šivanja primjenom MTM sustava (sem DOI)
+- 2017. BALANCING SHOCK ABSORBERS MANUFACTURING LINE WITH THE MTM-UAS METHODOLOGY (sem DOI)
+- 2017. Aplicação da metodologia MTM em um posto de trabalho de uma indústria de caminhões (sem DOI)
+- 2017. UsulanPerbaikan Line Production PT. Tiga Mitra Sentosa dengan Metode RankPosition Weight (RPW) dan Methods-Time Measurement (MTM) (sem DOI)
+- 2017. Normalização de tempos de processos logísticos na Volkswagen Autoeuropa pela aplicação da metodologia MTM (Methods-Time Measurement) (sem DOI)
+- 2017. PENENTUAN WAKTU DAN OUTPUT BAKU PADA PROSES PRODUKSI TUBE LAMP DENGAN METHODS TIME MEASUREMENT https://doi.org/10.22441/sinergi.2017.3.007
+- 2017. Work Standards in Selected Third Party Logistics Operations: MTM-LOGISTICS Case Study https://doi.org/10.1016/j.proeng.2017.04.428
+- 2017. PERANCANGAN ALAT PEMOTONG TAHU UNTUK MENGURANGI GERAK DENGAN METODE MOTION TIME MEASUREMENT (MTM)-MOTION TIME STUDY (STUDI KASUS PABRIK TAHU PAK JOKO) (sem DOI)
+- 2017. Methods time measurement on the optimization of a productive process: A case study https://doi.org/10.1109/codit.2017.8102726
+- 2017. Teaching Methods-Time Measurement (MTM) for Workplace Design in Learning Factories https://doi.org/10.1016/j.promfg.2017.04.033
+- 2016. A Model for Complexity Assessment in Manual Assembly Operations Through Predetermined Motion Time Systems https://doi.org/10.1016/j.procir.2016.02.111
+- 2016. Conference on Assembly Technologies and Systems ( CATS ) A model for complexity assessment in manual assembly operations through predetermined motion time systems (sem DOI)
+- 2016. Estudo do Methods Time Measurement (MTM) na otimização do processo produtivo numa fábrica do ramo de medidor de energia elétrica no pólo industrial de Manaus - AM - Brasil (sem DOI)
+- 2015. PERANCANGAN ULANG GERAKAN KERJAUNTUK MENINGKATKAN PRODUKTIVITAS DENGANMETODE MEASUREMENT TIME METHOD (MTM-1)(Studi Kasus di Home Industry Druckersvend, Bantul, Yogyakarta) (sem DOI)
+- 2015. Aplicação da Ferramenta MTM em uma Linha de Montagem (sem DOI)
+
+## Q2_medicao_auto (29)
+
+- 2026. Design and simulation of an interactive human robot disassembly system for end of life phones. https://doi.org/10.3389/frobt.2026.1885382
+- 2026. A Dual-Camera Vision Approach for Robust Cycle Time Detection in Manual Assembly Processes https://doi.org/10.1109/ic3ina72033.2026.11714613
+- 2026. Prediction of tool-path and cycle time errors of CNC machining using a transformer-based deep learning model https://doi.org/10.1016/j.rineng.2026.112872
+- 2026. Enhancing Work Efficiency and Safety Culture in the Food Industry Using Behavioral Patterns: A Video-Based Case Study from Poland. https://doi.org/10.3390/foods15101716
+- 2026. Computer vision for non-rigid object assembly automation: With applications in automotive wire harness assembly https://doi.org/10.63959/chalmers.dt/5880
+- 2026. A new predictive maintenance strategy for industrial automation equipment based on cycle time deviation https://doi.org/10.1177/09544054261443393
+- 2026. Smart worker guidance: A deep learning model of standard operation procedures compliance for flexible assembly https://doi.org/10.1007/s00170-026-18174-7
+- 2026. RGB-D Bin-Picking System for Ergonomic Automotive Clip Assembly: 3D Annotation, Deep Learning, and 6-DOF Pose https://doi.org/10.14569/ijacsa.2026.0170576
+- 2026. Real-Time Automated Monitoring of Manual Process Efficiency in Production Line using Camera Vision Systems https://doi.org/10.14445/22315381/ijett-v74i4p113
+- 2026. A joint modeling framework for time-to-fatigue prediction with a single wearable sensor biomarker. https://doi.org/10.1038/s41598-026-41249-0
+- 2025. Automation of a pick-and-place process based on ROS 2 framework (sem DOI)
+- 2025. Real-Time and Fully Automated Robotic Stacking System with Deep Learning-Based Visual Perception https://doi.org/10.3390/s25226960
+- 2025. Analysis of Deep-Learning Methods in an ISO/TS 15066–Compliant Human–Robot Safety Framework https://doi.org/10.3390/s25237136
+- 2024. Repetitive assembly basic action detection and standard work measurement based on deep learning https://doi.org/10.1080/0951192x.2024.2372281
+- 2024. Interpretable Deep Learning Method for Wafer Manufacturing Cycle Time Forecasting https://doi.org/10.3901/jme.2024.22.179
+- 2024. Deep Learning-Based Real-Time Engine Part Inspection With Collaborative Robot Application https://doi.org/10.1109/access.2024.3489714
+- 2024. Improving Time Study Methods Using Deep Learning-Based Action Segmentation Models https://doi.org/10.3390/app14031185
+- 2024. Retraction Notice: Deep Learning-Based Dynamic Scheduling for Semiconductor Manufacturing with High Uncertainty of Automated Material Handling System Capability https://doi.org/10.1109/icdsis61070.2024.11752705
+- 2022. A Computer Vision-Based Model for Automatic Motion Time Study https://doi.org/10.32604/cmc.2022.030418
+- 2021. Incorporating Modular Arrangement of Predetermined Time Standard with a Wearable Sensing Glove (sem DOI)
+- 2021. Convolutional Neural Networks for Automatic Virtual Metrology https://doi.org/10.1109/lra.2021.3084882
+- 2021. Egocentric Gesture Recognition Using 3D Convolutional Neural Networks for the Spatiotemporal Adaptation of Collaborative Robots https://doi.org/10.3389/fnbot.2021.703545
+- 2021. Lightweight video analytics for cycle time detection in manufacturing https://doi.org/10.1109/bigdata52589.2021.9671658
+- 2020. Predicting Production Cycle Time in a Real Disposable Medical Device Manufacturing System Using Semi-Supervised Deep Learning https://doi.org/10.35121/ijapie202007341
+- 2020. Computer Vision-enabled Human-Cyber-Physical Workstations Collaboration for Reconfigurable Assembly System https://doi.org/10.1016/j.promfg.2020.10.079
+- 2020. Deep Learning Models for Visual Inspection on Automotive Assembling Line https://doi.org/10.22161/ijaers.74.56
+- 2019. Automatic Classification of Multiple Objects in Automotive Assembly Line https://doi.org/10.1109/etfa.2019.8869063
+- 2017. Fully convolutional networks for action recognition https://doi.org/10.1049/iet-cvi.2017.0005
+- 2016. Towards unsupervised measurement of assembly work cycle time by using wearable sensor https://doi.org/10.1109/percomw.2016.7457056
+
+## Q3_takt_gargalo (132)
+
+- 2026. Verification of Production Capacity Estimates: Routing Data, Parallel Resources, and Bottleneck Identification https://doi.org/10.31224/8699
+- 2026. Scenario-based discrete-event simulation for production bottleneck identification and capacity optimization in garment small and medium enterprises https://doi.org/10.62870/jiss.v12i1.35532
+- 2026. Bottleneck Identification in Semiconductor Manufacturing: A Machine Learning Approach https://doi.org/10.4236/jilsa.2026.182007
+- 2026. A Study on Bottleneck Identification Method for Fully Manual Mixed-Model Assembly Lines https://doi.org/10.62517/jiem.202603303
+- 2026. Data-Driven Bottleneck Detection with Minimal Information in Manufacturing Systems https://doi.org/10.70393/6a6374616d.333634
+- 2026. Strategic Bottleneck-Focused Improvement Methodology for Manufacturing Throughput https://doi.org/10.32738/jeppm-2023-177
+- 2026. Temporal Fidelity Assessment of a PLC-Mediated Digital Twin for Takt-Time Estimation in Manual Disassembly and Parts Sorting https://doi.org/10.3390/app16147129
+- 2026. Travel as Production: Endogenous in-trip Output, Scheduling, and the Bottleneck https://doi.org/10.2139/ssrn.7003758
+- 2026. Evaluating Fitness to Takt Time (FiTT) in a manufacturing environment: case studies https://doi.org/10.1108/ijlss-04-2025-0099
+- 2026. Bottleneck-Induced Lead Time Variability in Metal-Enclosure Manufacturing https://doi.org/10.2139/ssrn.7244361
+- 2026. Local LLMs for Manufacturing Bottleneck Detection: Benchmark, Simulation and Experimental Results https://doi.org/10.6084/m9.figshare.c.8673081
+- 2026. Throughput bottleneck detection in high-variety make-to-order cellular manufacturing shops: A material-centric perspective based on cascade PageRank https://doi.org/10.1016/j.cie.2026.111901
+- 2026. AI-Enabled Theory of Constraints: A Two-Case Study for Bottleneck Detection and Production Flow Improvement in Manufacturing https://doi.org/10.37648/ijtbm.v16i01.004
+- 2026. A data-driven framework for sub-bottleneck detection in sequential production systems based on the Steptime methodology https://doi.org/10.1016/j.jmsy.2026.07.021
+- 2026. A PROGRAM-BASED TAKT-BASED THROUGHPUT CAPABILITY ANALYSIS (TBTCA) MODEL FOR DEMAND-ORIENTED PRODUCTION EVALUATION https://doi.org/10.71058/jodac.v10i03013
+- 2026. Efficient Dynamic Bottleneck Detection Using the Active Period Method: Challenges and Solutions from Industrial Case Studies https://doi.org/10.1007/978-3-032-19524-1_70
+- 2026. Bottleneck identification and productivity improvement using BasicMOST and Yamazumi diagrams: An automotive assembly line case study https://doi.org/10.1016/j.ssaho.2026.103588
+- 2026. Machine Learning Driven Predictive Bottleneck Detection and Energy Optimization in Smart Manufacturing Lines https://doi.org/10.1109/ssd69655.2026.11558967
+- 2026. Digital-Twin-Based Dynamic Bottleneck Identification and Prediction for Discrete Manufacturing Workshops https://doi.org/10.1109/icmtim69588.2026.11525860
+- 2026. A Hybrid VSM-DES Approach for Bottleneck Identification and Reduction in a Continous One-Piece Flow Assembly System (sem DOI)
+- 2026. CauIBI: Causality-guided intervenable bottleneck identification and root cause analysis for low-carbon manufacturing https://doi.org/10.1016/j.jii.2026.101248
+- 2025. Multi-attribute bottleneck identification method for hybrid flow shops in panel furniture intelligent manufacturing https://doi.org/10.1007/s40747-025-01993-8
+- 2025. Enhancing Bottleneck Analysis in Ship Manufacturing with Knowledge Graphs and Large Language Models https://doi.org/10.3390/machines13030224
+- 2025. Lean Implementation and Bottleneck Identification through Value Stream Mapping in the Garments Industry https://doi.org/10.46254/ba08.20250220
+- 2025. AI-Driven Bottleneck Detection for Labor-Intensive SME Manufacturing https://doi.org/10.1109/icodsa67155.2025.11157476
+- 2025. Identification of Bottleneck Equipment in Flexible Production Line Based on Constraint Theory and Comprehensive Bottleneck Index https://doi.org/10.12677/met.2025.144040
+- 2025. Mastering Variance in Individualized Mixed-Model Assemblies: Why the Variable Takt Outperforms the Fixed Takt https://doi.org/10.2139/ssrn.5914442
+- 2025. Data Driven Production Bottleneck Detection in a Bearing Manufacturing Line https://doi.org/10.1016/j.ifacol.2025.09.310
+- 2025. Lean Manufacturing, Optimizing High-Performance Production Systems in Industries Using Takt Time https://doi.org/10.1109/logistiqua66323.2025.11122763
+- 2025. Improving Takt Time in a Railway Manufacturing Line in South Africa https://doi.org/10.46254/wc02.20250098
+- 2025. Empirical Analysis of the Influence of the Takt Time of Automotive Assembly Lines on the Efficiency on These Lines https://doi.org/10.1007/978-3-032-03542-4_32
+- 2025. Bottleneck Identification and Production Improvement in Manufacturing Systems Using Discrete-Event Simulation https://doi.org/10.46254/af6.20250113
+- 2025. Bottleneck Identification and Capacity Improvement of the Tube Processing Section in RAC Manufacturing: A VSM–SMED–Capacity Modeling Approach https://doi.org/10.46254/ba08.20250473
+- 2025. Unlocking Hidden Capacity: A Systematic Approach to Bottleneck Identification and Non-Capex Throughput Enhancement in Food and Beverage Manufacturing https://doi.org/10.36948/ijfmr.2025.v07i04.50899
+- 2025. Optimizing Dynamic Takt Time In Single Model Assembly Line Balancing Problem Considering Flexible Assignment Using Mathematical Modelling https://doi.org/10.24014/sitekin.v22i2.30542
+- 2025. A Data-Driven Approach for Real-Time Bottleneck Detection and Optimization in Semiconductor Manufacturing Using Active Period Method and Visualization https://doi.org/10.70393/616a6e73.333534
+- 2024. Analysis of Takt Time Extension in Assembly Lines with Multiple Elemental Works Allocated to a Process https://doi.org/10.1007/978-981-97-0194-0_57
+- 2024. I3oT (Industrializable Industrial Internet of Things) Tool for Continuous Improvement in Production Line Efficiency by Means of Sub-Bottleneck Detection Method https://doi.org/10.3390/machines12110760
+- 2024. Investigation of production bottlenecks and productivity analysis in soft drink industry: a case study of East Africa Bottling Share Company https://doi.org/10.1007/s12008-023-01715-9
+- 2024. Takt Time Reduction of Genset Assembly Line Using Process Optimization and Lean Manufacturing Tools https://doi.org/10.46254/au03.20240079
+- 2024. A Comprehensive Review of Theories, Methods, and Techniques for Bottleneck Identification and Management in Manufacturing Systems https://doi.org/10.3390/app14177712
+- 2024. A Bottleneck Analysis of Robotics and Automation in the Coca-Cola Production Line https://doi.org/10.3390/engproc2024066022
+- 2024. Demand-Driven Takt-Time Synchronization for Stabilizing Mixed-Model Output Across Fluctuating Consumer-Goods Manufacturing Production Lines https://doi.org/10.52088/jaiem.v2i1.46
+- 2024. Bottleneck Mining: A data-driven bottleneck identification method via process mining in manufacturing systems https://doi.org/10.1109/case59546.2024.10711833
+- 2024. Workload Control in Flow Shops with Bottleneck Shifting and Process Time Variability https://doi.org/10.30657/pea.2024.30.4
+- 2024. Enhancing the Productivity and Assembly Line Balancing Through Takt Time Implementation https://doi.org/10.21203/rs.3.rs-4275556/v1
+- 2023. Indicators for Takt Production Performance Assessment—A Conceptual Study https://doi.org/10.3390/buildings14010050
+- 2023. Mixed‐model assembly lines with variable takt and open stations https://doi.org/10.1111/poms.13893
+- 2023. Throughput bottleneck detection in manufacturing: a systematic review of the literature on methods and operationalization modes https://doi.org/10.1080/21693277.2023.2283031
+- 2023. Research on Production Simulation and Bottleneck Identification for Intelligent Printing Plant https://doi.org/10.2352/j.imagingsci.technol.2023.67.2.020412
+- 2023. Influence of TAKT Time on Optimization of Cost of Production Through Fixation of Workstations https://doi.org/10.1007/978-981-19-9285-8_61
+- 2023. Corrigendum to “Digital twin-enabled automated anomaly detection and bottleneck identification in complex manufacturing systems using a multi-agent approach” [J Manuf Syst 67 (2023) 242–264] https://doi.org/10.1016/j.jmsy.2023.04.001
+- 2023. Proposing a new method to solve line balancing bottleneck problem in the single-model line https://doi.org/10.1108/eor-04-2023-0015
+- 2023. Data-driven approach for diagnostic analysis of dynamic bottlenecks in serial manufacturing systems https://doi.org/10.48550/arxiv.2306.16120
+- 2023. Digital twin-enabled automated anomaly detection and bottleneck identification in complex manufacturing systems using a multi-agent approach https://doi.org/10.1016/j.jmsy.2023.02.008
+- 2023. Identification and alleviation of bottleneck in serial production line: a case study based on BOPP firm production https://doi.org/10.1117/12.2681890
+- 2023. A New Bottleneck Identification Method of Re-Entrant Manufacturing System Based on Complex Networks https://doi.org/10.23919/ccc58697.2023.10240817
+- 2023. Knowledge Graph-Embedded Time-Serial-Data-Driven Bottleneck Analysis of Textile and Apparel Production Processes https://doi.org/10.3390/machines11111005
+- 2023. Dynamic bottleneck identification and production loss evaluation for assembly lines https://doi.org/10.1016/j.mfglet.2023.08.089
+- 2023. Bottleneck Identification through Simulation Modelling: A Case of Solid Tire Manufacturing Sector https://doi.org/10.2478/mdke-2023-0020
+- 2023. IIoT System for Intelligent Detection of Bottleneck in Manufacturing Lines https://doi.org/10.3390/app14010323
+- 2023. Analysis and Visualization of Production Bottlenecks as Part of a Digital Twin in Industrial IoT https://doi.org/10.3390/app13063525
+- 2022. Bottleneck Detection Through Data Integration, Process Mining and Factory Physics-Based Analytics https://doi.org/10.3233/atde220192
+- 2022. LEAN MANUFACTURING NA INDÚSTRIA TÊXTIL: UM RECORTE TEÓRICO DA FERRAMENTA TAKT TIME https://doi.org/10.29327/xsimep.461389
+- 2022. Performance analysis and optimisation of Bernoulli serial production lines with dynamic real-time bottleneck identification and mitigation https://doi.org/10.1080/00207543.2021.2019343
+- 2022. Screening Process Mining and Value Stream Techniques on Industrial Manufacturing processes: Process Modelling and Bottleneck Analysis https://doi.org/10.1109/access.2022.3152211
+- 2022. Real-Time Motion Detection Network Based on Single Linear Bottleneck and Pooling Compensation https://doi.org/10.3390/app12178645
+- 2022. A Bottleneck Detection-Based Tabu Search Algorithm for the Buffer Allocation Problem in Manufacturing Systems https://doi.org/10.1109/access.2022.3181134
+- 2022. Bottleneck shifting in serial line production: An investigation with different order release methods https://doi.org/10.1016/j.matpr.2021.11.337
+- 2022. Dynamic Bottleneck Identification of Manufacturing Resources in Complex Manufacturing System https://doi.org/10.3390/app12094195
+- 2021. Dynamic takt time decisions for paced assembly lines balancing and sequencing considering highly mixed-model production: An improved artificial bee colony optimization approach https://doi.org/10.1016/j.cie.2021.107616
+- 2021. Data-driven dynamic bottleneck detection in complex manufacturing systems https://doi.org/10.1016/j.jmsy.2021.07.016
+- 2021. Concepts for digitalisation of assembly instructions for short takt times https://doi.org/10.1016/j.procir.2020.05.218
+- 2021. BOTTLENECK IDENTIFICATION AND PREDICTION IN A MULTI JOB MANUFACTURING PLANT (sem DOI)
+- 2021. Bottleneck Problems in Multi-Stage Production Processes https://doi.org/10.2307/j.ctv1nxcw0f.10
+- 2021. Implementation of Takt Time in the Development of a New Value Stream Mapping in the Production of Coffee Powder https://doi.org/10.1007/978-3-030-78570-3_40
+- 2021. Takt Production Monitoring and Control in Apartment Renovation Projects https://doi.org/10.3390/buildings11030092
+- 2021. Real-Time Bottleneck in Serial Production Lines With Bernoulli Machines: Theory and Case Study https://doi.org/10.1109/tase.2020.3021346
+- 2021. Text mining approach for bottleneck detection and analysis in printed circuit board manufacturing https://doi.org/10.1016/j.cie.2021.107121
+- 2021. ErgoTakt: A novel approach of human-centered balancing of manual assembly lines https://doi.org/10.1016/j.procir.2020.05.250
+- 2021. A study on the factors causing bottleneck problems in the manufacturing industry using principal component analysis. https://doi.org/10.1016/j.heliyon.2021.e07020
+- 2021. Solving production bottleneck through developed define-measure-delegate-implement-control in solving production bottleneck https://doi.org/10.1504/ijssca.2021.10042420
+- 2020. Application of discrete event simulation for assembly process optimization : Buffer and takt time management (sem DOI)
+- 2020. Bottleneck Identification And Process Improvement By Lean Six Sigma DMAIC Methodology https://doi.org/10.1016/j.matpr.2020.04.436
+- 2020. Application of TOC-DBR to Make-To-Order manufacturing contexts: systematic process for bottleneck identification and exploitation based on action research (sem DOI)
+- 2020. PRODUCTIVITY IMPROVEMENT THROUGH BOTTLENECK IDENTIFICATION AND ELIMINATION IN A PUMP ASSEMBLY LINE USING SIMULATION https://doi.org/10.26488/iej.13.6.1248
+- 2020. Bottleneck identification and alleviation in a blocked serial production line with discrete event simulation: A case study https://doi.org/10.14743/apem2020.2.353
+- 2020. Penerapan Lean Manufacturing dengan Metode Takt Time dan FMEA untuk Mengidentifikasi Waste pada Proses Produksi Steril PT.XYZ https://doi.org/10.25124/jrsi.v7i2.435
+- 2020. Variable takt times in mixed-model assembly line balancing with random customisation https://doi.org/10.1080/00207543.2020.1769874
+- 2020. Incorporating shifting bottleneck identification in assembly line balancing problem using an artificial immune system approach https://doi.org/10.1007/s10696-020-09389-1
+- 2020. Takt Time: A Guide to the Very Basic Lean Calculation https://doi.org/10.5281/zenodo.4171456
+- 2020. Methodology for bottleneck identification in a production system when implementing TOC https://doi.org/10.2478/emj-2020-0012
+- 2020. Reduction of Garments Bottleneck Processing Time on the Sewing Line of the Garments Industries https://doi.org/10.33552/jtsft.2020.04.000611
+- 2019. Simulation and Optimization of Plant Production Takt https://doi.org/10.2991/msbda-19.2019.16
+- 2019. Bottleneck Reduction at The Shoes Production Line using Theory of Constraints Approach https://doi.org/10.1109/icsecc.2019.8907023
+- 2019. A Framework for the Implementation of Takt Time in High-Variety, Low-Volume Manufacturing Environments (sem DOI)
+- 2019. Bottleneck Detection in Job Shop Production by High-Level Petri Nets https://doi.org/10.1109/iiiec.2019.8720639
+- 2018. A systematic-theoretic analysis of data-driven throughput bottleneck detection of production systems https://doi.org/10.1016/j.jmsy.2018.03.001
+- 2018. Production Takt Balancing Scheduling of High Flexibility Numerical Control Manufacturing Cells https://doi.org/10.3901/jme.2018.24.216
+- 2018. Data-driven Downtime Bottleneck Detection in Open Flow Lines https://doi.org/10.1109/coase.2018.8560403
+- 2018. Bottleneck identification in a tyre manufacturing plant using simulation analysis and productivity improvement https://doi.org/10.1016/j.matpr.2018.10.270
+- 2018. MCI through Aligning the Factory Lead Time and Cycle Time to Takt Time https://doi.org/10.4324/9781351015752-11
+- 2018. Data-driven algorithm for throughput bottleneck analysis of production systems https://doi.org/10.1080/21693277.2018.1496491
+- 2018. An Enhanced Artificial Immune System Approach For Assembly Line Balancing Problem Through Shifting Bottleneck Identification (sem DOI)
+- 2018. Minerva: A reinforcement learning-based technique for optimal scheduling and bottleneck detection in distributed factory operations https://doi.org/10.1109/comsnets.2018.8328189
+- 2018. Implementing TAKT time in manufacturing process to improve workflow (sem DOI)
+- 2018. Bottleneck Identification Using Time Study And Simulation Modeling Of Apparel Industries https://doi.org/10.22094/joie.2018.785.1500
+- 2018. Use of Overall Equipment Effectiveness (OEE) in manufacturing cells considering takt time https://doi.org/10.15675/gepros.v13i3.1960
+- 2017. Takt Time Grouping: A New Approach to Flow Manufacturing https://doi.org/10.1201/b21810-5
+- 2017. The Improvement of Production Bottleneck Process in J Company Automobile Assembly Line https://doi.org/10.12783/dtcse/aice-ncs2016/5673
+- 2017. IMPLEMENTATION OF KAIZEN,JIT,TAKT TIME IN A SMALL SCALE MANUFACTURING INDUSTRY. https://doi.org/10.21090/ijaerd.22799
+- 2017. THE ANALYSIS OF PRODUCTION LINES BOTTLENECKS – IDENTIFICATION AND WAYS OF MANAGEMENT (sem DOI)
+- 2017. Effiziente Montagesysteme ohne Band und Takt*/Efficient assembly systems with dissolved line and takt - Are modular production structures a competitive alternative to the classical assembly line? https://doi.org/10.37544/1436-4980-2017-03-65
+- 2017. Cover-Time Planning/Takt Planning: A technique for materials requirement and production planning https://doi.org/10.1016/j.ijpe.2017.04.006
+- 2017. Bottleneck detection in manufacturing - A throughput case study at SCANIA CV (sem DOI)
+- 2016. A statistical framework of data-driven bottleneck identification in manufacturing systems https://doi.org/10.1080/00207543.2015.1126681
+- 2016. Completely Taktless! What Is Pull in the Context of the Process Industries? https://doi.org/10.1007/978-3-319-19995-5_7
+- 2016. Dynamic bottleneck elimination in mattress manufacturing line using theory of constraints. https://doi.org/10.1186/s40064-016-2947-1
+- 2016. IMPROVING BATTERY MANUFACTURING THROUGH QUALITY AND PRODUCTIVITY BOTTLENECK INDICATORS https://doi.org/10.1002/9781119060741.ch2
+- 2016. Takt Time as an important tool for lean implementation: A case study of an auto industry. (sem DOI)
+- 2016. ANALISA WAKTU SIKLUS dan TAKT TIME pada ASSEMBLY ENGINEMOTOR MATIC di PT.Astra Honda Motor PLANT 1 SUNTER (sem DOI)
+- 2016. TAKT TIME AS A LEVER TO INTRODUCE LEAN PRODUCTION IN MIXED ENGINEER-TO-ORDER/MAKE-TO-ORDER MACHINE TOOL MANUFACTURING COMPANIES (sem DOI)
+- 2016. Takt-time control in high-variety/low-volume production (sem DOI)
+- 2016. A Novel Bottleneck Identification Based Differential Evolution Algorithm for Scheduling Complex Manufacturing Lines https://doi.org/10.1109/icisce.2016.170
+- 2015. Takt-time control in high-mix/low-volume production (sem DOI)
+- 2015. Operational Excellence in Practice—the Application of a Takt-Time Analysis in Pharmaceutical Manufacturing https://doi.org/10.1007/s12247-014-9210-5
+- 2015. A Quantitative Comparison of Bottleneck Detection Methods in Manufacturing Systems with Particular Consideration for Shifting Bottlenecks https://doi.org/10.1007/978-3-319-22759-7_32
+- 2015. Reliable shop floor bottleneck detection for flow lines through process and inventory observations: the bottleneck walk https://doi.org/10.1007/s12159-015-0127-2
+- 2015. Real-time Bottleneck Detection and Prediction to Prioritize Fault Repair in Interlinked Production Lines https://doi.org/10.1016/j.procir.2015.08.071
+- 2015. Time Shifting Bottlenecks in Manufacturing (sem DOI)
+- 2015. A Method of Bottleneck Detection of Semiconductor Assembly and Test Production Line (sem DOI)
+- 2015. Experimental assessment of the productivity improvement when using U-shaped production cells with variable takt time https://doi.org/10.1108/ijlss-07-2013-0038
+
+## Q4_genetico (120)
+
+- 2026. An adaptive genetic algorithm coupled with the DMAIC framework for flexible job-shop scheduling and assembly line balancing in discrete manufacturing https://doi.org/10.1117/12.3134694
+- 2026. A Self-Adaptive Genetic Algorithm for Assembly Line Balancing with Soft Constraints https://doi.org/10.11627/jksie.2026.49.3.200
+- 2026. MEMETIC ALGORITHM: A NEW HEURISTIC TO AID A GENETIC ALGORITHM IN THE OPTIMIZATION OF ASSEMBLY LINE BALANCING PROBLEMS https://doi.org/10.52152/d11507
+- 2026. A Dual-Population Genetic Algorithm for MTC Product Mixed-Model Assembly Line Balancing Problem with the Differences of Multi-skilled Workers and Process Difficulty https://doi.org/10.1007/978-981-95-4717-3_32
+- 2026. A Quantum-Inspired Evolutionary Algorithm for Multi-manned Battery Disassembly Line Balancing https://doi.org/10.1145/3795101.3814734
+- 2025. A novel hybrid genetic algorithm with moodie young heuristic and simulated annealing for multi-objective assembly line balancing https://doi.org/10.1007/s44443-025-00369-9
+- 2025. A Hybrid Genetic Algorithm for Multi-Objective Multi-Manned Assembly Line Worker Allocation and Balancing Problem https://doi.org/10.3390/engproc2025097041
+- 2025. Solving Type-I unpaced synchronous mixed-model two-sided assembly line balancing problem using a genetic algorithm https://doi.org/10.1016/j.cor.2025.107257
+- 2025. A new multi-objective genetic algorithm for solving the fuzzy stochastic multi-manned assembly line balancing problem https://doi.org/10.1080/00207543.2025.2526164
+- 2025. An adaptive genetic algorithm based on Q-learning for energy-efficient e-waste disassembly line balancing and rebalancing considering task failures https://doi.org/10.1016/j.jmsy.2025.02.009
+- 2025. Improved dual-population genetic algorithm to solve human–robot collaborative assembly line balancing problem https://doi.org/10.1080/00207543.2025.2473067
+- 2025. Research on Production Line Balance Optimization Based on Improved Genetic Algorithm https://doi.org/10.22158/mmse.v7n1p1
+- 2025. Optimizing Automotive Assembly Lines: A Hybrid Genetic Algorithm Approach for Mixed-Model Balancing https://doi.org/10.2139/ssrn.5318659
+- 2024. A hybrid genetic algorithm for solving energy-efficient mixed-model robotic two-sided assembly line balancing problems with sequence-dependent setup times https://doi.org/10.5505/pajes.2024.17092
+- 2024. Assembly Line Balancing Optimization Using Genetic Algorithm Method Compared to Heuristic Method https://doi.org/10.1109/ictiia61827.2024.10761657
+- 2024. Modeling and balancing of parallel U-shaped assembly line based on improved genetic algorithms https://doi.org/10.1177/09544054231214009
+- 2024. Automated Production Line Balancing Using Evolutionary Computing https://doi.org/10.67228/30715725/ijiare-2024pii2v7q
+- 2024. Neighbourhood-search-enhanced non-dominated sorting genetic algorithm-III for multi-objective assembly line balancing problem considering operator skill levels and carbon footprint https://doi.org/10.1080/0305215x.2024.2424359
+- 2024. Assessment of Integrated Assembly Sequence Planning and Line Balancing Optimization Using Metaheuristic Algorithms https://doi.org/10.1109/isci62787.2024.10668162
+- 2024. Towards scalability for resource reconfiguration in robotic assembly line balancing problems using a modified genetic algorithm https://doi.org/10.1007/s10845-023-02292-0
+- 2024. Two-sided resource-constrained assembly line balancing problem: a new mathematical model and an improved genetic algorithm https://doi.org/10.1016/j.swevo.2024.101662
+- 2024. MULTI-OBJECTIVE GENETIC ALGORITHM FOR THE ASSEMBLY LINE WORKER ASSIGNMENT AND BALANCING PROBLEM: A CASE STUDY IN THE AUTOMOTIVE SUPPLY INDUSTRY https://doi.org/10.59313/jsr-a.1354104
+- 2024. An efficient hybridization of ant colony optimization and genetic algorithm for an assembly line balancing problem of type II under zoning constraints https://doi.org/10.1007/s10479-024-06071-9
+- 2023. Applying Genetic Algorithm for Line Balancing Problem in Garment Manufacture https://doi.org/10.2991/978-94-6463-150-0_15
+- 2023. A genetic algorithm for balancing and sequencing of mixed-model two-sided assembly line with unpaced synchronous transfer https://doi.org/10.1016/j.asoc.2023.110638
+- 2023. Research on the Application of Two-Population Genetic Algorithm in Production Line Balancing https://doi.org/10.23977/acss.2023.070202
+- 2023. A Multi-Object Genetic Algorithm for the Assembly Line Balance Optimization in Garment Flexible Job Shop Scheduling https://doi.org/10.32604/iasc.2023.040262
+- 2023. Optimization of Curtain Wall Production Line Balance Based on Improved Genetic Algorithm https://doi.org/10.3390/math11214433
+- 2023. Mixed-integer programming model and hybrid local search genetic algorithm for human–robot collaborative disassembly line balancing problem https://doi.org/10.1080/00207543.2023.2201352
+- 2023. A Hybrid Evolutionary Algorithm for Stochastic Robot Disassembly Line Balancing Problem https://doi.org/10.1109/m2vip58386.2023.10413367
+- 2023. A simulation-based genetic algorithm approach for the simultaneous consideration of reverse logistics network design and disassembly line balancing with sequencing https://doi.org/10.1016/j.cie.2023.109794
+- 2023. A novel MILP model and an improved genetic algorithm for disassembly line balancing and sequence planning with partial destructive mode https://doi.org/10.1016/j.cie.2023.109704
+- 2022. A genetic algorithm-based robust approach for type-II U-shaped assembly line balancing problem https://doi.org/10.1504/ijica.2022.128437
+- 2022. New Matrix Methodology for Algorithmic Transparency in Assembly Line Balancing Using a Genetic Algorithm https://doi.org/10.1016/j.orp.2022.100223
+- 2022. A New Multi-Objective Genetic Algorithm for Assembly Line Balancing https://doi.org/10.1115/1.4055426
+- 2022. A Heuristic-Mixed Genetic Algorithm for Type II Assembly Line Balancing with Multiple Workers in Workstations https://doi.org/10.1155/2022/9954518
+- 2022. Energy-efficient integration of assembly line balancing and part feeding with a modified genetic algorithm https://doi.org/10.1007/s00170-022-09422-7
+- 2022. A genetic algorithm for heterogenous human-robot collaboration assembly line balancing problems https://doi.org/10.1016/j.procir.2022.05.172
+- 2022. An evolutionary genetic algorithm for a multi-objective two-sided assembly line balancing problem: a case study of automotive manufacturing operations https://doi.org/10.1080/16843703.2022.2079062
+- 2022. An Improved Adaptive Genetic Algorithm for U-shaped Disassembly Line Balancing Problem Subject to Area Resource Constraint https://doi.org/10.61702/zlas2069
+- 2021. Multi-objective discrete strength pareto evolutionary algorithm II for multiple-product partial U-shaped disassembly line balancing problem https://doi.org/10.1088/1742-6596/2024/1/012058
+- 2021. A Hybrid Grasp-genetic Algorithm for Mixed-model Assembly Line Balancing Problem Type 2 https://doi.org/10.47839/ijc.20.3.2289
+- 2021. Balancing Optimization of Mixed-Flow Assembly Line Based on Hybrid Genetic Algorithm https://doi.org/10.1007/978-981-33-4359-7_64
+- 2021. Metaheuristic optimization in solving assembly line balancing problems: A short review https://doi.org/10.1063/5.0044587
+- 2021. An adaptive genetic algorithm-based and AND/OR graph approach for the disassembly line balancing problem https://doi.org/10.1080/0305215x.2021.1957468
+- 2021. A novel bi-level multi-objective genetic algorithm for integrated assembly line balancing and part feeding problem https://doi.org/10.1080/00207543.2021.2011464
+- 2021. Time and space multi-manned assembly line balancing problem using genetic algorithm https://doi.org/10.3926/jiem.3542
+- 2021. Optimization of disassembly line balancing using an improved multi-objective Genetic Algorithm https://doi.org/10.14743/apem2021.2.397
+- 2021. A Hybrid Genetic Algorithm for the Simple Assembly Line Balancing Problem with a Fixed Number of Workstations https://doi.org/10.3390/math9172157
+- 2021. Multi-Objective Assembly Line Balancing Problem with Setup Times Using Fuzzy Goal Programming and Genetic Algorithm https://doi.org/10.3390/sym13020333
+- 2020. Genetic Algorithm for One Machining Line Balancing Problem with Setup Times https://doi.org/10.1109/dynamics50954.2020.9306146
+- 2020. A Research of Multi-Constrained Two-sided Mixed-model Assembly Line Balancing Problem Based on Genetic Algorithm https://doi.org/10.1109/iciea49774.2020.9102104
+- 2020. Analysis of production line balancing using genetic algorithms https://doi.org/10.1088/1757-899x/801/1/012106
+- 2020. Assessment of metaheuristic algorithms to optimize of mixed-model assembly line balancing problem with resource constraints https://doi.org/10.15282/jmmst.v4i2.4787
+- 2020. Optimization Assembly Line Balancing Variables Using Genetic Algorithm Based on Desirability Function Approach https://doi.org/10.1007/978-3-030-63846-7_15
+- 2020. A multi-objective cellular genetic algorithm for energy-oriented balancing and sequencing problem of mixed-model assembly line https://doi.org/10.1016/j.jclepro.2019.118845
+- 2020. Balancing of two-sided disassembly lines: Problem definition, MILP model and genetic algorithm approach https://doi.org/10.1016/j.cor.2020.105064
+- 2020. Research on Balance Application of Pastry Production Line Based on Genetic Algorithm https://doi.org/10.1109/icwcsg50807.2020.00032
+- 2020. CE-GA Co-evolutionary Algorithm for Solving U-shaped Assembly Line Balancing Problem with Man-robot Cooperation https://doi.org/10.3901/jme.2020.09.199
+- 2019. Applying two-phase adaptive genetic algorithm to solve multi-model assembly line balancing problems in TFT–LCD module process https://doi.org/10.1016/j.jmsy.2019.05.009
+- 2019. An improved genetic algorithm with variable neighborhood search to solve the assembly line balancing problem https://doi.org/10.1108/ec-02-2019-0053
+- 2019. Multi-objective assembly line balancing problem under uncertainty using genetic algorithm https://doi.org/10.1504/ijsom.2019.102030
+- 2019. Single Model Assembly Line Balancing Using Enhanced Genetic Algorithm https://doi.org/10.36348/sjeat.2019.v04i12.003
+- 2019. ASSEMBLY LINE BALANCING BASE FRAME AND SUB ASSEMBLY EXCAVATOR USING GENETIC ALGORITHM METHODS (sem DOI)
+- 2019. Research on Production Line Balance Problem Based on Genetic Algorithm https://doi.org/10.2991/iccessh-19.2019.365
+- 2019. A Genetic Algorithm for Bi-Objective Assembly Line Balancing Problem https://doi.org/10.3233/atde190091
+- 2019. A genetic algorithm approach for balancing two-sided assembly lines with setups https://doi.org/10.1108/aa-11-2018-0192
+- 2019. Many-objective best-order-sort genetic algorithm for mixed-model multi-robotic disassembly line balancing https://doi.org/10.1016/j.procir.2019.04.076
+- 2019. Line balancing using GENETIC ALGORITHM for the improvement of efficiency https://doi.org/10.26488/iej.12.12.1212
+- 2019. Hybrid genetic algorithm for a type-II robust mixed-model assembly line balancing problem with interval task times https://doi.org/10.1007/s40436-019-00256-3
+- 2018. Simultaneous balancing, sequencing, and workstation planning for a mixed model manual assembly line using hybrid genetic algorithm https://doi.org/10.1016/j.cie.2018.04.014
+- 2018. Assembly Line Balancing in Semi-trailer Production using Adaptive Genetic Algorithm (sem DOI)
+- 2018. A performance comparison between hybrid and neighbourhood genetic algorithm applied to assembly line balancing problem https://doi.org/10.1109/logistiqua.2018.8428279
+- 2018. Pareto hybrid ant colony and genetic algorithm for multi-objective U-shaped disassembly line balancing problem https://doi.org/10.3969/j.issn.0258-2724.2018.03.026
+- 2018. Using metaheuristic algorithms for solving a mixed model assembly line balancing problem considering express parallel line and learning effect https://doi.org/10.14488/bjopm.2018.v15.n2.a8
+- 2018. A multiple rule-based genetic algorithm for cost-oriented stochastic assembly line balancing problem https://doi.org/10.1108/aa-03-2018-050
+- 2018. An immune genetic algorithm for simple assembly line balancing problem of type 1 https://doi.org/10.1108/aa-08-2017-101
+- 2018. Improving the Search Performance of Genetic Algorithm to Solve Assembly Line Balancing Problem (sem DOI)
+- 2017. A multi-objective software tool for manual assembly line balancing using a genetic algorithm https://doi.org/10.1016/j.cirpj.2017.06.002
+- 2017. EMOGA: A Hybrid Genetic Algorithm With Extremal Optimization Core for Multiobjective Disassembly Line Balancing https://doi.org/10.1109/tii.2017.2778223
+- 2017. FUZZY NON-LINEAR OPTIMIZATION MODEL FOR PRODUCTION LINE BALANCING OF JADHAV INDUSTRIES USING GENETIC ALGORITHM https://doi.org/10.26483/ijarcs.v8i8.4706
+- 2017. A multi-objective genetic algorithm to solve the U-shaped line balancing problem using random weights https://doi.org/10.1109/sieds.2017.7937742
+- 2017. Research on Industrial Assembly Line Balancing Optimization Based on Genetic Algorithm and Witness Simulation https://doi.org/10.2507/ijsimm16(2)co8
+- 2017. Pareto-based optimization using a genetic algorithm in disassembly line balancing problem (sem DOI)
+- 2017. Penerapan Model Optimasi Line Balancing dan Genetic Algorithm (Studi Kasus: PT Karya Mekar Dewatamali) https://doi.org/10.33508/wt.v13i1.1463
+- 2017. A modified multi-objective genetic algorithm for two-sided assembly line re-balancing problem of a shovel loader https://doi.org/10.1080/00207543.2017.1402136
+- 2017. Application of Improved Genetic Algorithm to Two-side Assembly Line Balancing https://doi.org/10.12783/dtetr/mime2016/10211
+- 2017. Modified genetic algorithm for simple straight and U-shaped assembly line balancing with fuzzy processing times https://doi.org/10.1007/s10845-014-0978-4
+- 2017. An efficient grouping genetic algorithm for U-shaped assembly line balancing problems with maximizing production rate https://doi.org/10.1007/s12293-017-0239-0
+- 2017. A new Heuristic Method RPW Method and Genetic Algorithm Techniques (Hybrid Method) for Evaluating Multi Product Assembly Line Balancing – A Case Study https://doi.org/10.51976/ijari.521723
+- 2017. Solving Assembly Line Balancing Problem Using A Hybrid Genetic Algorithm With Zoning Constraints (sem DOI)
+- 2016. A Novel Approach for the Assembly Line Balancing Problem through In-tegration of Genetic Algorithm and Simulation Analysis https://doi.org/10.2174/1872212110666161125143326
+- 2016. Development of an application for balancing product flow lines through genetic algorithms https://doi.org/10.1504/ijbex.2016.075596
+- 2016. A Genetic Algorithm Approach for the Type II Assembly Line Balancing Problem (sem DOI)
+- 2016. Upaya peningkatan keseimbangan lini perakitan di pabrik otomotif dengan menggunakan metode algoritma genetika = Efforts of improving line balancing in automotive factory using genetic algorithm method (sem DOI)
+- 2016. Design and Comparison of Genetic Algorithms for Mixed-Model Assembly Line Balancing Problem with Original Task Times of Models https://doi.org/10.4236/ajibm.2016.65063
+- 2016. The Balancing of Disassembly Line of Automobile Engine Using Genetic Algorithm (GA) in Fuzzy Environment https://doi.org/10.7232/iems.2016.15.4.364
+- 2016. Hull mixed-model assembly line balancing using a multi-objective genetic algorithm simulated annealing optimization approach https://doi.org/10.1177/1063293x16666204
+- 2016. Stochastic two-sided U-type assembly line balancing: a genetic algorithm approach https://doi.org/10.1080/00207543.2016.1140918
+- 2016. A hybrid genetic algorithm for sequence-dependent disassembly line balancing problem https://doi.org/10.1007/s10479-014-1641-3
+- 2016. Hybrid genetic algorithm to solve resource constrained assembly line balancing problem in footwear manufacturing https://doi.org/10.1007/s00500-016-2181-3
+- 2016. A multi-objective genetic algorithm for a mixed-model assembly U-line balancing type-I problem considering human-related issues, training, and learning https://doi.org/10.1007/s40092-016-0158-6
+- 2016. Multi-objective metaheuristics for solving a type II robotic mixed-model assembly line balancing problem https://doi.org/10.1080/21681015.2015.1126656
+- 2016. Optimization of Line Balancing for Flexible Machining Lines Based on Multi-objective Genetic Algorithm (sem DOI)
+- 2015. Assembly line balancing based on double chromosome genetic algorithm (sem DOI)
+- 2015. Optimization of assembly line balancing using genetic algorithm https://doi.org/10.1007/s11771-015-2940-9
+- 2015. Fuzzy adaptive genetic algorithm for multi-objective assembly line balancing problems https://doi.org/10.1016/j.asoc.2015.06.001
+- 2015. Assembly line balancing based on a genetic algorithm https://doi.org/10.2991/icaemt-15.2015.115
+- 2015. A mathematical model and genetic algorithm-based approach for parallel two-sided assembly line balancing problem https://doi.org/10.1080/09537287.2014.994685
+- 2015. Integrating ant colony and genetic algorithms in the balancing and scheduling of complex assembly lines https://doi.org/10.1007/s00170-015-7320-y
+- 2015. Metaheuristic approach to solving U-shaped assembly line balancing problems using a rule-base coded genetic algorithm https://doi.org/10.25675/3.022695
+- 2015. An Advanced Multi-objective Genetic Algorithm for Mixed-model Two-sided Assembly Line Balancing https://doi.org/10.2991/978-94-6239-102-4_60
+- 2015. Research on Random Mixed-model Two-sided Assembly Line Balancing Using Genetic Algorithm https://doi.org/10.2991/978-94-6239-102-4_8
+- 2015. On Heijunka Design of Assembly Load Balancing Problem: Genetic Algorithm & Ameliorative Procedure-Combined Approach https://doi.org/10.11648/j.ijiis.s.2015040201.17
+- 2015. The Influence of the Picking Times of the Components in Time and Space Assembly Line Balancing Problems: An Approach with Evolutionary Algorithms https://doi.org/10.1109/ssci.2015.148
+- 2015. Balancing mixed-model assembly lines with sequence-dependent tasks via hybrid genetic algorithm https://doi.org/10.1007/s10898-015-0316-1
+- 2015. A hybrid genetic algorithm approach for solving an extension of assembly line balancing problem https://doi.org/10.1080/0951192x.2015.1067914
+- 2015. Multi-Manned Assembly Line Balancing using Genetic Algorithm (sem DOI)
+- 2015. A Mixed-Integer Model With Genetic Algorithm for Multi-Objective Assembly Line Balancing Problem in Fuzzy Manufacturing Environment (sem DOI)
+- 2015. Genetic algorithm for type-2 assembly line balancing https://doi.org/10.1109/la-cci.2015.7435951
+
+## Q5_formigas (30)
+
+- 2026. Improved Grouped Ant Colony System to Solve the Two-Sided Assembly Line Balancing Problem https://doi.org/10.1109/aiita69518.2026.11567187
+- 2026. U-turning ant colony optimization for the simple assembly line balancing problem type 1: parameter sensitivity, feasibility and run-count stability https://doi.org/10.55529/jpome.62.16.36
+- 2025. An ant colony hybrid simulated annealing algorithm for collaborative optimization of robotic mixed-model parallel two-sided assembly lines balancing https://doi.org/10.1016/j.cor.2025.107113
+- 2024. An improved ant colony optimization algorithm for two-sided U-type assembly line balancing problems https://doi.org/10.1080/0305215x.2024.2349110
+- 2024. An ant colony optimization based hyper-heuristic for the mixed model assembly line balancing problem with setups https://doi.org/10.1007/s00500-024-10299-9
+- 2024. A Mathematical Model and Ant Colony Algorithm for Assembly Line Balancing Problem With Human-Robot Collaboration and Alternative Subgraphs https://doi.org/10.1109/access.2024.3437410
+- 2023. Improved ant colony algorithm for the mixed-model parallel two-sided assembly lines balancing problem https://doi.org/10.1080/0305215x.2023.2284230
+- 2022. Enhanced Hybrid Ant Colony Optimization for Machining Line Balancing Problem with Compound and Complex Constraints https://doi.org/10.3390/app12094200
+- 2021. Solving Mixed-Model Assembly Lines Using a Hybrid of Ant Colony Optimization and Greedy Algorithm https://doi.org/10.30684/etj.v40i1.2153
+- 2020. Robotic disassembly line balancing problem: A mathematical model and ant colony optimization approach https://doi.org/10.1016/j.apm.2020.05.006
+- 2020. An Ant Colony Optimisation Based Heuristic for Mixed-model Assembly Line Balancing with Setups https://doi.org/10.1109/cec48606.2020.9185757
+- 2020. Multi-manned assembly line balancing with time and space constraints: A MILP model and memetic ant colony system https://doi.org/10.1016/j.cie.2020.106862
+- 2019. Multi-objective Ant Colony Optimization for Production Line Balance and Dynamic Complexity https://doi.org/10.1109/icccbda.2019.8725636
+- 2019. A Novel Approach of Load Balancing and Task Scheduling Using Ant Colony Optimization Algorithm https://doi.org/10.4018/ijsi.2019040102
+- 2018. A nondominated sorting ant colony optimization algorithm for complex assembly line balancing problem incorporating incompatible task sets https://doi.org/10.5505/pajes.2017.02350
+- 2018. Hybridizing Ant Colony Optimization by Beam Search for the Assembly Line Balancing Problem https://doi.org/10.11159/icmie18.102
+- 2018. Assembly Line Balancing Based on Beam Ant Colony Optimisation https://doi.org/10.1155/2018/2481435
+- 2018. Balancing of mixed-model two-sided assembly lines with underground workstations: A mathematical model and ant colony optimization algorithm https://doi.org/10.1016/j.ijpe.2018.08.009
+- 2018. Balancing apparel assembly lines through adaptive ant colony optimization https://doi.org/10.1177/0040517518819836
+- 2017. A note on “2-ANTBAL: An ant colony optimisation algorithm for balancing two-sided assembly lines” https://doi.org/10.1016/j.cie.2017.06.002
+- 2017. Minimasi Stasiun Kerja Packing Line dengan Metode Branch And Bound (BB), RPW, Aco dan Comsoal (Studi Kasus pada Sebuah Perusahaan Food & Beverage di Jakarta) (sem DOI)
+- 2017. New MILP model and station-oriented ant colony optimization algorithm for balancing U-type assembly lines https://doi.org/10.1016/j.cie.2017.07.005
+- 2017. Rotor Balancing with Turbine Blade Assembly Using Ant Colony Optimization for Aero-Engine Applications https://doi.org/10.1515/tjj-2017-0060
+- 2017. 第2类U型装配线平衡问题的双阶段蚁群算法 (Two Stage Ant Colony Optimization for Type 2 of U-shaped Assembly Line Balancing Problem). https://doi.org/10.11896/j.issn.1002-137x.2017.06.034
+- 2016. Note to: a mathematical model and ant colony algorithm for multi-manned assembly line balancing problem https://doi.org/10.1007/s00170-016-9223-y
+- 2016. Mixed-model parallel two-sided assembly line balancing problem: A flexible agent-based ant colony optimization approach https://doi.org/10.1016/j.cie.2016.04.001
+- 2016. Erratum to: Note to: a mathematical model and ant colony algorithm for multi-manned assembly line balancing problem https://doi.org/10.1007/s00170-016-9544-x
+- 2015. An Ant Colony Algorithm for Assembly Line Balancing Problems with Relaxable Constraints https://doi.org/10.17485/ijst/2015/v8is8/70479
+- 2015. Type-E parallel two-sided assembly line balancing problem: Mathematical model and ant colony optimisation based approach with optimised parameters https://doi.org/10.1016/j.cie.2014.12.037
+- 2015. Integrated assembly sequence planning and assembly line balancing with ant colony optimization approach https://doi.org/10.1007/s00170-015-7547-7
+
+## Q6_cp_cpk_cpm (19)
+
+- 2026. Process Capability Analysis of Weight Variability in Portioned Beef Production: A Colombian Case Study https://doi.org/10.46254/sa07.20260051
+- 2026. Integration of Statistical Process Control and Artificial Intelligence to Improve Steering System Process Capability in the NANO Model (sem DOI)
+- 2026. Analisis Deviasi Jadwal Produksi Menggunakan Critical Path Method (CPM), Line Balancing Dan Schedule Performance Index (SPI) Pada Proses Produksi PT Adil Makmur Fajar https://doi.org/10.31004/sicedu.v5i3.1087
+- 2026. Implementing Process Capability Index (Cpk) for Effective Improvement Stability the Case of a Pressing Shop of an Automobile Company https://doi.org/10.47191/rajar/v12i2.03
+- 2025. Risk Management and Process Optimization in Industry 4.0: Integrating Sensors with Critical Path and FMEA https://doi.org/10.1007/978-3-031-87908-1_7
+- 2025. Value Stream Mapping Analysis on Process Capability of the Constituency Development Fund for Project Approval and Funding in Zambia https://doi.org/10.47772/ijriss.2025.91100422
+- 2025. Process Optimization of Injection Molding for High-Precision Cosmetic Dispenser SealCaps: A Process Capability (Cp, Cpk) Analysis https://doi.org/10.20944/preprints202511.1510.v2
+- 2025. OPTIMIZING CNC MACHINING PARAMETERS TO IMPROVE CARBURETOR INSULATOR QUALITY: A CASE STUDY ON PROCESS CAPABILITY IN THE AUTOMOTIVE INDUSTRY https://doi.org/10.34218/ijierd_16_02_001
+- 2024. Value stream mapping and critical path method for waste reduction: A case study of transformer production https://doi.org/10.1063/5.0202389
+- 2022. Analysis of the Critical Path Methods Impacts on the Basic T-Shirt Manufacturing Process in the Apparel Industries https://doi.org/10.5281/zenodo.7117843
+- 2021. Optimal process mean, specification limits, replenishment cycle time, and credit period for the buyer-seller model with specified capability value https://doi.org/10.1080/02522667.2020.1823685
+- 2020. Process capability analysis of worm gearbox manufacturing https://doi.org/10.1201/9780429321573-59
+- 2020. ANALYSIS OF NEW PRODUCTION LINE PROJECT IMPROVEMENT THROUGH CRITICAL PATH METHOD (CPM), DESIGN STRUCTURE MATRIX (DSM) AND PROGRAM EVALUATION AND REVIEW (PERT) https://doi.org/10.7777/jiemar.v1i4.97
+- 2020. The Process Capability Analysis to Assess Capacity of a Cleaning Liquid Product with Asymmetric Tolerances https://doi.org/10.30684/etj.v38i6a.905
+- 2020. Process Capability Analysis to Assess Capacity of a Cleaning Liquid Product with Asymmetric Tolerances https://doi.org/10.30684/etj.v38i6a.905
+- 2018. MULTIVARIATE PROCESS CAPABILITY ASSESSMENT AND IMPROVEMENT: A CASE STUDY https://doi.org/10.21608/amme.2018.35010
+- 2017. Analisis Masalah Kualitas pada M/C Crank Shaft M2 dengan Menggunakan Tool Capability Process di PT XYZ, Pegangsaan Dua, Jakarta https://doi.org/10.30813/jiems.v9i2.45
+- 2017. How Creating a Stencil Process That Focuses in the Aperture Design Improves Cp and Cpk Values of Any Printer Process https://doi.org/10.37665/smqavat40439
+- 2016. OPTIMIZING RIG MOVE TIME AND ACTIVITY SCHEDULE USING CRITICAL PATH ANALYSIS https://doi.org/10.1002/9781119246596.ch7

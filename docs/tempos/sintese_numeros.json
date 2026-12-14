@@ -1,0 +1,132 @@
+{
+ "estudos": 391,
+ "com_resumo": 301,
+ "resumos_recuperados": 6,
+ "com_pdf_aberto": 165,
+ "na_semantic_scholar": 308,
+ "bola_de_neve": 19,
+ "segundos": 62,
+ "Q4_genetico": {
+  "n_com_resumo": 87,
+  "metodos": {
+   "genetico": 87,
+   "formigas": 4,
+   "outra_metaheuristica": 13,
+   "exato": 7,
+   "simulacao": 8,
+   "MTM_PTS": 17
+  },
+  "dados": {
+   "caso_industrial": 25,
+   "benchmark": 14
+  },
+  "variantes": {
+   "modelo_misto": 16,
+   "desmontagem": 11,
+   "dois_lados_U": 19,
+   "colaboracao_robo": 10,
+   "estocastico_fuzzy": 13,
+   "multiobjetivo": 25
+  }
+ },
+ "Q5_formigas": {
+  "n_com_resumo": 21,
+  "metodos": {
+   "formigas": 21,
+   "outra_metaheuristica": 1,
+   "exato": 6,
+   "simulacao": 1,
+   "MTM_PTS": 3
+  },
+  "dados": {
+   "caso_industrial": 7,
+   "benchmark": 6
+  },
+  "variantes": {
+   "modelo_misto": 7,
+   "desmontagem": 1,
+   "dois_lados_U": 5,
+   "colaboracao_robo": 2,
+   "multiobjetivo": 2
+  }
+ },
+ "Q2_medicao_auto": {
+  "n_com_resumo": 29,
+  "metodos": {
+   "simulacao": 1,
+   "aprendizado_profundo": 19,
+   "visao": 15,
+   "sensor_vestivel": 4,
+   "MTM_PTS": 6
+  },
+  "dados": {
+   "caso_industrial": 10,
+   "benchmark": 6,
+   "laboratorio": 3
+  },
+  "variantes": {
+   "desmontagem": 1,
+   "colaboracao_robo": 7,
+   "estocastico_fuzzy": 3,
+   "ergonomia": 3
+  }
+ },
+ "Q1_MTM": {
+  "n_com_resumo": 53,
+  "metodos": {
+   "simulacao": 6,
+   "aprendizado_profundo": 1,
+   "visao": 3,
+   "MTM_PTS": 53
+  },
+  "dados": {
+   "caso_industrial": 17,
+   "benchmark": 2,
+   "laboratorio": 3
+  },
+  "variantes": {
+   "colaboracao_robo": 3,
+   "ergonomia": 7
+  }
+ },
+ "Q3_takt_gargalo": {
+  "n_com_resumo": 92,
+  "metodos": {
+   "genetico": 3,
+   "formigas": 1,
+   "outra_metaheuristica": 1,
+   "exato": 1,
+   "simulacao": 26,
+   "aprendizado_profundo": 5,
+   "visao": 3,
+   "MTM_PTS": 19
+  },
+  "dados": {
+   "caso_industrial": 37,
+   "benchmark": 11,
+   "laboratorio": 1
+  },
+  "variantes": {
+   "modelo_misto": 4,
+   "desmontagem": 1,
+   "dois_lados_U": 2,
+   "colaboracao_robo": 1,
+   "estocastico_fuzzy": 3,
+   "ergonomia": 1
+  }
+ },
+ "por_ano": {
+  "2015": 29,
+  "2016": 30,
+  "2017": 37,
+  "2018": 29,
+  "2019": 23,
+  "2020": 34,
+  "2021": 34,
+  "2022": 27,
+  "2023": 28,
+  "2024": 34,
+  "2025": 38,
+  "2026": 48
+ }
+}
