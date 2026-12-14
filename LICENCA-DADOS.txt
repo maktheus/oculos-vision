@@ -1,0 +1,3 @@
+tempos.csv: tempos por operacao e por caixa derivados do OpenPack Dataset v1.1.0
+https://zenodo.org/records/11059235 - licenca CC BY-NC-SA 4.0 (uso nao comercial, compartilhar igual).
+https://creativecommons.org/licenses/by-nc-sa/4.0/

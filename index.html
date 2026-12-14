@@ -2,74 +2,179 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tempo por ação, gargalo e balanceamento de linha</title>
+<title>Gargalo e balanceamento</title>
 <style>
-:root{--bg:#f7f8fb;--card:#fff;--ink:#161d2b;--mut:#5b6780;--line:#dfe3ec;--acc:#2f5fe0;--bad:#c4384c}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b30;--ink:#eef2ff;--mut:#a5b0d0;--line:#27304d;--acc:#7ea2ff;--bad:#ff7387}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 16px 64px}
-h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:0 0 8px} h2{font-size:20px;margin:36px 0 8px}
-a{color:var(--acc)} .mut{color:var(--mut)}
-.cta{display:inline-block;background:var(--acc);color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;margin:12px 0}
-.tab{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mut:#5d6b7a;--line:#dde2e8;--acc:#1f6feb;--bad:#c62f2f;--ok:#1e7d46}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#171d24;--ink:#e8edf2;--mut:#9aa7b4;--line:#2a333d;--acc:#5b9bff;--bad:#ff7070;--ok:#5fd28c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;overflow-x:auto}
+label{margin-right:12px;white-space:nowrap}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=number]{width:90px} textarea{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+button{background:var(--acc);color:#fff;border:0;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+td,th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 td:first-child,th:first-child{text-align:left}
-.b{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}
-.b span:first-child{width:200px}
-.b i{height:14px;border-radius:4px;background:var(--acc);display:block}
-.b.r i{background:var(--bad)}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}
+.bar b{width:170px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;position:relative;height:16px;background:var(--bg);border-radius:4px;min-width:180px}
+.fill{height:100%;background:var(--acc);border-radius:4px}
+.fill.over{background:var(--bad)}
+.takt{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--ink)}
+.bar span{width:230px;color:var(--mut);font-size:12px}
+.mut{color:var(--mut)} .bad{color:var(--bad)} .ok{color:var(--ok)}
 </style>
+<script>window.ESTATICO = true</script>
 <main>
-<h1>Medir o tempo de cada ação para achar gargalos na produção</h1>
-<p class="mut">Revisão de literatura, prova de conceito e animação. Projeto oculos-vision.</p>
-<a class="cta" href="animacao.html">▶ Ver a animação 3D: como o genético e as formigas funcionam</a>
+<h1>Gargalo e balanceamento de linha</h1>
+<div class="mut">Prova de conceito. Tempos reais do OpenPack (CC BY-NC-SA 4.0, uso não comercial) e problemas de referência SALBP (Scholl).</div>
 
-<h2>O que foi feito</h2>
-<ol>
-<li><b>Revisão sistematizada</b> em 5 bases abertas sobre MTM-1, takt time, balanceamento de linha, Cp/Cpk, algoritmo genético e colônia de formigas: 3.782 registros, 2.662 únicos, 391 após triagem.</li>
-<li><b>Dados públicos:</b> OpenPack (embalagem real com operações anotadas no tempo) e os problemas de referência SALBP de Scholl.</li>
-<li><b>Prova de conceito</b> com back-end e front-end: análise de tempos e gargalo, quatro métodos de balanceamento e validação contra ótimos publicados.</li>
-<li><b>Animação 3D</b> explicando o balanceamento.</li>
-</ol>
+<p><a href="animacao.html" style="color:var(--acc);font-weight:600;font-size:17px">▶ Ver a animação 3D: como o genético e as formigas funcionam</a></p>
 
-<h2>Como resolver o problema</h2>
-<p>Câmera fixa por posto → início e fim de cada ação → tempo por ciclo (média, P95, Cpu) → comparação com o takt → gargalo → rebalanceamento → medir de novo.</p>
-<p>O genético e as formigas decidem <b>quem faz o quê</b>. Não medem tempo: com tempo errado, a divisão sai errada. A medição automática por câmera é o próximo passo e <b>ainda não foi implementada</b>.</p>
-
-<h2>Resultado 1: onde está o tempo (OpenPack)</h2>
-<p>2.038 caixas de 21 operadores. Tempo por caixa: mediana de 89 s, P95 de 150 s. Barras: P95 por operação, em segundos; em vermelho, acima de um takt ilustrativo de 20 s.</p>
-<div id="barras"></div>
-<p class="mut">No OpenPack cada pessoa faz a embalagem inteira, então não é uma linha com vários postos.</p>
-
-<h2>Resultado 2: os métodos contra o ótimo publicado</h2>
-<p>68 problemas SALBP-1 com até 45 tarefas.</p>
-<div class="tab"><table>
-<tr><th>Método</th><th>Chegou ao ótimo</th><th>Tempo médio</th></tr>
+<section>
+<h2>O que é isto</h2>
+<p>Como medir o tempo de cada ação para achar gargalos na produção. Foi feita uma revisão em 5 bases abertas (391 estudos triados), e esta prova de conceito analisa tempos, aponta o gargalo e divide o trabalho em postos.</p>
+<p>Caminho proposto: câmera por posto → início e fim de cada ação → tempo por ciclo → comparação com o takt → gargalo → rebalanceamento. A medição automática por câmera <b>ainda não foi implementada</b>.</p>
+<p><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/revisao_tempos_e_gargalos.md">Revisão</a> · <a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/apendice_estudos.md">lista dos estudos</a> · <a href="https://github.com/maktheus/oculos-vision/tree/main/balanceamento">código</a></p>
+<details><summary>Resultado: os quatro métodos contra o ótimo publicado (68 problemas SALBP-1)</summary>
+<table><tr><th>Método</th><th>Chegou ao ótimo</th><th>Tempo médio (no PC)</th></tr>
 <tr><td>Colônia de formigas</td><td>65/68 (96%)</td><td>0,13 s</td></tr>
 <tr><td>Exato (simples, com limite de memória)</td><td>60/68 (88%)</td><td>22 s</td></tr>
 <tr><td>Genético</td><td>59/68 (87%)</td><td>0,16 s</td></tr>
-<tr><td>Peso posicional (RPW)</td><td>45/68 (66%)</td><td>&lt; 0,01 s</td></tr>
-</table></div>
-<p class="mut">Vale para esta implementação, com uma execução e sem ajuste de parâmetros. Não mostra que um algoritmo seja melhor que o outro em geral.</p>
+<tr><td>Peso posicional</td><td>45/68 (66%)</td><td>&lt; 0,01 s</td></tr></table>
+<p class="mut">Uma execução desta implementação, sem ajuste de parâmetros. A revisão não inclui Scopus, Web of Science nem IEEE e se apoia em resumos.</p></details>
+</section>
 
-<h2>Limites</h2>
-<ul>
-<li>Revisão sem Scopus, Web of Science e IEEE Xplore; um único revisor (IA); síntese pelos resumos dos principais estudos; sem avaliação de viés.</li>
-<li>A precedência entre as operações do OpenPack foi deduzida da ordem observada.</li>
-<li>Usar Cp/Cpk em tempo de ciclo é uma proposta, ainda a validar.</li>
-</ul>
+<section>
+<h2>1. Onde está o tempo (OpenPack: embalagem real)</h2>
+<label>Takt (s) <input id="takt" type="number" value="20" min="1" step="1"></label>
+<label>Operador <select id="operador"><option value="">todos</option></select></label>
+<button id="btnAnalisar">Analisar</button>
+<p id="kpi" class="mut">carregando…</p>
+<div id="barras"></div>
+<div id="tabela"></div>
+<p class="mut">Cada pessoa faz a embalagem inteira: aqui não há linha com vários postos. O "gargalo" é a operação mais demorada. A linha tracejada é o takt.</p>
+</section>
 
-<h2>Material completo</h2>
-<ul>
-<li><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/revisao_tempos_e_gargalos.md">Revisão de literatura</a> e <a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/apendice_estudos.md">lista dos 391 estudos</a></li>
-<li><a href="https://github.com/maktheus/oculos-vision/blob/main/docs/tempos/dados_e_poc.md">Dados usados e como rodar</a></li>
-<li><a href="https://github.com/maktheus/oculos-vision/tree/main/balanceamento">Código da prova de conceito</a></li>
-</ul>
-<p class="mut">Tempos agregados a partir do <a href="https://zenodo.org/records/11059235">OpenPack Dataset</a> (CC BY-NC-SA 4.0, uso não comercial). Problemas de referência: <a href="https://assembly-line-balancing.de/salbp/">SALBP, Scholl</a>.</p>
+<section>
+<h2>2. Dividir o trabalho em postos</h2>
+<label>Takt (s) <input id="bTakt" type="number" value="40" min="1"></label>
+<label>ou nº de postos <input id="bEst" type="number" min="1" placeholder="—"></label>
+<button id="btnBal">Balancear</button>
+<p class="mut">Preenchido com a mediana real de cada operação. A precedência foi deduzida da ordem observada em 95% das caixas: confira antes de confiar. Linha: <code>id;nome;tempo_s;precede</code></p>
+<textarea id="tarefas" rows="11"></textarea>
+<div id="bal"></div>
+</section>
+
+<section>
+<h2>3. Conferir os métodos contra o ótimo publicado</h2>
+<p id="pedeZip" class="mut" hidden>Os problemas de Scholl não têm licença de redistribuição. Baixe o <a href="https://assembly-line-balancing.de/salbp/benchmark-data-sets-1993/">SALBP-data-sets.zip</a> e escolha o arquivo: <input id="zip" type="file" accept=".zip"></p>
+<label>Problema <select id="caso"></select></label><button id="btnSalbp">Resolver</button>
+<div id="salbp"></div>
+</section>
+
+<section>
+<h2>4. Suas medições</h2>
+<label>Takt (s) <input id="mTakt" type="number" value="30" min="1"></label>
+<input id="arq" type="file" accept=".csv,text/csv"><button id="btnMed">Analisar</button>
+<p class="mut">CSV com as colunas <code>posto,tempo_s</code>, uma linha por ciclo.</p>
+<textarea id="med" rows="5">posto,tempo_s
+P1,24
+P1,26
+P2,29
+P2,33</textarea>
+<div id="medOut"></div>
+</section>
 </main>
 <script>
-[['Reposicionar etiqueta do item',34.3],['Montar caixa',25.9],['Ler etiqueta',20.7],['Colocar itens',20.3],['Separar itens',17.5],['Fechar caixa',15.7],['Preencher pedido',14.3],['Colar etiqueta de envio',10.3],['Colocar na mesa de trás',7.5],['Colar etiqueta da caixa',7.0]]
-.forEach(([n,v])=>document.querySelector('#barras').insertAdjacentHTML('beforeend',`<div class="b ${v>20?'r':''}"><span>${n}</span><i style="width:${v*1.2}%"></i><span>${String(v).replace('.',',')}</span></div>`));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1 = v => v == null ? '—' : v.toFixed(1);
+let motor, proximo = 0;
+const espera = {};
+function noNavegador(msg) {
+  if (!motor) {
+    motor = new Worker('worker.js');
+    motor.onmessage = ({data}) => { const [ok, falha] = espera[data.id]; delete espera[data.id]; data.ok ? ok(data.dados) : falha(new Error(data.erro)); };
+    motor.onerror = () => Object.values(espera).forEach(([, falha]) => falha(new Error('não foi possível carregar o Python no navegador')));
+  }
+  return new Promise((ok, falha) => { espera[++proximo] = [ok, falha]; motor.postMessage({id: proximo, ...msg}); });
+}
+async function api(url, body) {
+  if (window.ESTATICO) return noNavegador({url, corpo: body && JSON.stringify(body)});
+  const r = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erro || r.status);
+  return j;
+}
+function barra(nome, valor, max, takt, texto) {
+  return `<div class="bar"><b title="${esc(nome)}">${esc(nome)}</b><div class="track">
+  <div class="fill ${takt && valor > takt ? 'over' : ''}" style="width:${Math.min(100, 100*valor/max)}%"></div>
+  ${takt ? `<div class="takt" style="left:${Math.min(100, 100*takt/max)}%"></div>` : ''}</div><span>${esc(texto)}</span></div>`;
+}
+function tabela(linhas, rotulo) {
+  return `<table><tr><th>${rotulo}</th><th>n</th><th>média</th><th>mediana</th><th>P95</th><th>Cpu</th><th>acima do takt</th></tr>` +
+    linhas.map(r => `<tr><td>${esc(r.nome || r.posto)}</td><td>${r.n}</td><td>${f1(r.media)}</td><td>${f1(r.mediana)}</td><td>${f1(r.p95)}</td>
+    <td>${r.cpu == null ? '—' : r.cpu.toFixed(2)}${Math.abs(r.assimetria) > 1 ? ' *' : ''}</td><td class="${r.acima > .05 ? 'bad' : ''}">${(100*r.acima).toFixed(0)}%</td></tr>`).join('') +
+    '</table><div class="mut">* distribuição assimétrica: use o P95, não o Cpu.</div>';
+}
+function postos(res, takt, otimo) {
+  const max = Math.max(takt || 0, ...res.flatMap(r => r.postos.map(p => p.carga)));
+  return res.map(r => {
+    const selo = r.provado === true ? ' · ótimo provado' : r.provado === false ? ' · não provado (grande demais)' : '';
+    const comp = otimo == null ? '' : r.postos.length === otimo ? ' · <span class="ok">igual ao ótimo publicado</span>' : ` · <span class="bad">${r.postos.length - otimo} acima do ótimo</span>`;
+    return `<h2 style="margin-top:14px">${r.metodo}: ${r.postos.length} postos, ciclo ${r.ciclo}, eficiência ${(100*r.eficiencia).toFixed(0)}%<span class="mut">${selo}</span>${comp}</h2>` +
+      r.postos.map((p, i) => barra(`posto ${i+1}`, p.carga, max, takt, `${p.carga} · ${p.tarefas.join(' ')}`)).join('');
+  }).join('');
+}
+async function analisar(encher) {
+  try {
+    const takt = +$('#takt').value;
+    const d = await api(`/api/openpack?takt=${takt}&operador=${encodeURIComponent($('#operador').value)}`);
+    if ($('#operador').options.length === 1) d.operadores.forEach(o => $('#operador').add(new Option(o, o)));
+    $('#kpi').textContent = `${d.caixas} caixas · tempo por caixa: mediana ${f1(d.caixa_mediana)} s, P95 ${f1(d.caixa_p95)} s`;
+    const max = Math.max(takt, ...d.operacoes.map(r => r.p95));
+    $('#barras').innerHTML = d.operacoes.map(r => barra(r.nome, r.p95, max, takt, `P95 ${f1(r.p95)} s · mediana ${f1(r.mediana)} s`)).join('');
+    $('#tabela').innerHTML = tabela(d.operacoes, 'operação') + '<details><summary>tempo por caixa, por operador</summary>' + tabela(d.por_operador, 'operador') + '</details>';
+    if (encher) $('#tarefas').value = d.tarefas.map(t => [t.id, t.nome, t.tempo_s, t.precede].join(';')).join('\n');
+  } catch (e) { $('#kpi').textContent = e.message; }
+}
+async function ocupado(btn, alvo, f) {
+  btn.disabled = true; $(alvo).innerHTML = '<p class="mut">calculando…</p>';
+  try { $(alvo).innerHTML = await f(); }
+  catch (e) { $(alvo).innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  btn.disabled = false;
+}
+$('#btnAnalisar').onclick = () => analisar(true);
+$('#btnBal').onclick = e => ocupado(e.target, '#bal', async () => {
+  const tarefas = $('#tarefas').value.trim().split('\n').map(l => { const [id, nome, tempo_s, precede] = l.split(';'); return {id, nome, tempo_s, precede}; });
+  const est = +$('#bEst').value, takt = est ? 0 : +$('#bTakt').value;
+  return postos((await api('/api/balancear', {tarefas, takt, estacoes: est})).resultados, takt);
+});
+$('#btnSalbp').onclick = e => ocupado(e.target, '#salbp', async () => {
+  const [nome, c] = $('#caso').value.split('|');
+  const d = await api(`/api/salbp?nome=${encodeURIComponent(nome)}&c=${c}`);
+  return `<p class="mut">ótimo publicado: ${d.otimo} postos</p>` + postos(d.resultados, +c, d.otimo);
+});
+$('#arq').onchange = async e => { if (e.target.files[0]) $('#med').value = await e.target.files[0].text(); };
+$('#btnMed').onclick = e => ocupado(e.target, '#medOut', async () => {
+  const d = await api('/api/medicoes', {csv: $('#med').value, takt: +$('#mTakt').value});
+  return `<p>Gargalo pelo P95: <b>${esc(d.linhas[0].posto)}</b></p>` + tabela(d.linhas, 'posto');
+});
+const listarCasos = () => api('/api/salbp').then(d => { $('#caso').length = 0; $('#salbp').textContent = ''; d.casos.forEach(c => $('#caso').add(new Option(`${c.nome} · ciclo ${c.c} · ${c.tarefas} tarefas · ótimo ${c.otimo}`, `${c.nome}|${c.c}`))); })
+  .catch(e => $('#salbp').textContent = e.message);
+if (window.ESTATICO) {
+  $('#kpi').textContent = 'carregando o Python no navegador (só na primeira vez)…';
+  $('#pedeZip').hidden = false;
+  $('#zip').onchange = async e => {
+    if (!e.target.files[0]) return;
+    await noNavegador({zip: await e.target.files[0].arrayBuffer()});
+    listarCasos();
+  };
+} else listarCasos();
+analisar(true);
 </script>
 </html>
